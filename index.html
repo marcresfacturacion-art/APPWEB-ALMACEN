@@ -45,6 +45,19 @@ button,input,select,textarea{font:inherit;color:inherit}
 .scanpick .spc{color:var(--muted);font-size:15px;margin-top:4px}
 .scanok{position:relative;margin-top:18px;width:min(70vw,300px);padding:16px;border:0;border-radius:14px;background:var(--ok);color:#fff;font:800 30px var(--f-display),sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.5);cursor:pointer}
 .scanwarn{position:absolute;left:16px;right:16px;top:42%;transform:translateY(-50%);background:#d32f2f;color:#fff;font-weight:800;font-size:24px;text-align:center;padding:16px;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.5);z-index:2}
+.chainflash{position:absolute;left:16px;right:16px;top:42%;transform:translateY(-50%);background:var(--ok);color:#fff;text-align:center;padding:18px 16px;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.5);z-index:3;animation:cfpop .18s ease}
+.chainflash.bad{background:#b23b3b}
+.chainflash .k{font:800 38px var(--f-display),sans-serif;line-height:1}.chainflash .n{font-weight:800;font-size:20px;margin-top:6px}.chainflash .s{font-weight:600;font-size:15px;opacity:.92;margin-top:4px}
+@keyframes cfpop{from{transform:translateY(-50%) scale(.9);opacity:.3}to{transform:translateY(-50%) scale(1);opacity:1}}
+.chainbar{position:absolute;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px;z-index:2}
+.chaintot{background:rgba(255,255,255,.95);color:var(--fg);border-radius:12px;padding:10px 12px;text-align:center;font-weight:700;font-size:15px}
+.chainfin{flex:1;border:0;border-radius:14px;background:var(--ok);color:#fff;font:800 22px var(--f-display),sans-serif;letter-spacing:.03em;padding:16px;box-shadow:0 4px 16px rgba(0,0,0,.4);cursor:pointer}
+.chainrow{display:flex;gap:10px;align-items:stretch}.chainrow .btn{flex:0 0 auto;background:rgba(255,255,255,.95);min-width:0}
+.chainmore{background:rgba(255,255,255,.97);border-radius:14px;padding:12px;box-shadow:0 4px 16px rgba(0,0,0,.4)}.chainmore:empty{display:none}
+.chainmore .cmq{font-weight:700;font-size:15px;text-align:center;margin-bottom:8px;color:var(--fg)}
+.chainmore .cmrow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chainmore .cmn{border:2px solid var(--accent);background:#fff;color:var(--accent);border-radius:10px;padding:10px 14px;font:800 17px var(--f-display),sans-serif;cursor:pointer}
+.chainmore .cmn.cmx{border-color:var(--border);color:var(--muted)}
 a.btn{text-decoration:none;color:inherit;display:flex;justify-content:center;align-items:center}
 .top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--brand);color:var(--brand-fg);padding:10px 16px;display:flex;align-items:center;gap:12px}
 .top h1{margin:0;font-family:var(--f-display);font-weight:700;font-size:22px;letter-spacing:.06em;text-transform:uppercase;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -340,6 +353,8 @@ form.edit .check span{flex:1;min-width:0}
 .tlist{background:var(--surface);border:2px solid var(--line);border-radius:14px;overflow:hidden}
 .tli{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line);font-weight:600;font-size:16px}.tli:last-child{border-bottom:0}
 .tli b{font-family:var(--f-display);font-size:22px;color:var(--danger);min-width:42px;text-align:right}.tli.in b{color:var(--ok)}
+.tliq{display:flex;align-items:center;gap:8px}.tliq b{min-width:26px}
+.tlib{width:38px;height:38px;border:2px solid var(--line);background:var(--surface);border-radius:10px;font:800 20px var(--f-display),sans-serif;color:var(--accent);cursor:pointer;display:grid;place-items:center}.tlib.x{color:var(--danger)}
 .tfin{min-height:76px;border:0;border-radius:18px;background:var(--ok);color:#fff;font-family:var(--f-display);font-weight:700;font-size:28px;letter-spacing:.04em;cursor:pointer;box-shadow:0 4px 0 color-mix(in srgb,var(--ok) 60%,#000)}
 .thay{font-size:18px;color:var(--muted);font-weight:600}.thay b{color:var(--fg)}
 .tbig{display:grid;gap:12px}.tbb{min-height:100px;border:0;border-radius:18px;color:#fff;font-family:var(--f-display);font-weight:700;font-size:32px;letter-spacing:.04em;cursor:pointer}
@@ -449,7 +464,13 @@ form.edit .check span{flex:1;min-width:0}
   <div class="scanpick" id="scanpick" hidden aria-live="polite"><div class="spn" id="spname"></div><div class="spc" id="spcode"></div></div>
   <p class="scanmsg" id="scanmsg">Apunta al código QR</p>
   <button class="scanok" id="scanok" hidden>OK</button>
+  <div class="chainflash" id="chainflash" hidden aria-live="polite"><div class="k" id="cfk">✓ +1</div><div class="n" id="cfn"></div><div class="s" id="cfs"></div></div>
   <div class="scanbar"><button class="btn" id="scanphoto">Hacer foto</button><button class="btn" id="scantype">Escribir número</button><button class="btn primary" id="scanclose">Cerrar</button></div>
+  <div class="chainbar" id="chainbar" hidden>
+    <div class="chainmore" id="chainmore" hidden></div>
+    <div class="chaintot" id="chaintot">Apunta al primer QR</div>
+    <div class="chainrow"><button class="btn" id="chainvar" hidden>➕ Varios de lo último</button><button class="chainfin" id="chainfin">✓ Terminar</button></div>
+  </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
@@ -1008,12 +1029,12 @@ function viewTecHome(){
   const hits=q?[...S.products.values()].filter(p=>p.codigo===byBar||hasWords(p.codigo+" "+p.nombre+" "+(p.descripcion||"")+" "+barsOf(p.codigo).join(" "),words)).sort((a,b)=>a.nombre.localeCompare(b.nombre,"es")):[];
   app.innerHTML=`<section class="tec">
     <div class="tdest"><span>Lista para</span><b>${esc(listaLabel(L.dest))}</b></div>
-    ${q?"":'<button class="giant" id="scan"><span class="gt">📷 Escanear</span><small>Apunta al QR del producto</small></button>'}
+    ${q?"":'<button class="giant" id="scan"><span class="gt">⚡ Escaneo rápido</span><small>Apunta a cada QR y se suma solo</small></button>'}
     <div class="search big"><input id="q" type="search" inputmode="search" placeholder="🔍 Buscar por nombre" value="${esc(S.q)}" autocomplete="off" aria-label="Buscar por nombre"></div>
     ${q?(hits.length?searchMap(hits)+`<div class="list">${shown(hits).slice(0,40).map(productRow).join("")}</div>`:`<div class="list"><div class="empty">No hay nada con «${esc(S.q)}». Prueba con otra palabra.</div></div>`)
-      :`${L.items.length?`<div class="tlist">${L.items.map(it=>`<div class="tli${it.delta>0?" in":""}"><span>${esc(it.nombre)}${it.loan?" 🔁":""}</span><b>${it.delta>0?"+"+it.delta:-it.delta}</b></div>`).join("")}</div>
+      :`${L.items.length?`<div class="tlist">${L.items.map(it=>`<div class="tli${it.delta>0?" in":""}"><span>${esc(it.nombre)}${it.loan?" 🔁":""}</span>${it.loan||it.delta>0?`<b>${it.delta>0?"+"+it.delta:-it.delta}</b>`:`<span class="tliq"><button class="tlib" data-dec="${esc(it.code)}" aria-label="Uno menos">−</button><b>${-it.delta}</b><button class="tlib x" data-del="${esc(it.code)}" aria-label="Quitar">✕</button></span>`}</div>`).join("")}</div>
         <button class="tfin" id="t_fin">🧾 FINALIZAR LISTA</button>`
-        :`<p class="note" style="text-align:center">Todavía no hay nada. Escanea el primer producto.</p><button class="linkbtn" id="t_change">Me he equivocado de sitio</button>`}
+        :`<p class="note" style="text-align:center">Todavía no hay nada. Toca «Escaneo rápido» y apunta al primer QR.</p><button class="linkbtn" id="t_change">Me he equivocado de sitio</button>`}
       ${myLoansHtml()}
       <button class="linkbtn" id="tomap">🏭 Ver el mapa</button>${modoBack()}`}
   </section>`;
@@ -1022,7 +1043,9 @@ function viewTecHome(){
   qi.addEventListener("input",()=>{ S.q=qi.value; S.qShelf=null; const pos=qi.selectionStart; viewTecHome(); const n=$("#q"); n.focus(); try{n.setSelectionRange(pos,pos)}catch(e){} });
   qi.addEventListener("keydown",e=>{ if(e.key==="Enter"){ const p=S.products.get(normCode(qi.value))||(isBarText(qi.value)&&prodByBar(qi.value)); if(p){ S.q=""; go("ficha",{code:p.codigo}); } }});
   if(q) bindSearchMap(hits);
-  const sc=$("#scan"); if(sc) sc.onclick=()=>{ S.scanFor=null; openScanner(); };
+  const sc=$("#scan"); if(sc) sc.onclick=openChain;
+  app.querySelectorAll("[data-dec]").forEach(b=>b.onclick=async()=>{ const code=b.dataset.dec, p=S.products.get(code); if(!p) return; if(await move(code,1,true)){ listaAdd(p,1); viewTecHome(); } });
+  app.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{ const code=b.dataset.del, p=S.products.get(code), it=S.lista&&S.lista.items.find(x=>x.code===code&&!x.loan); if(!p||!it) return; const n=-it.delta; if(await move(code,n,true)){ listaAdd(p,n); viewTecHome(); } });
   const fin=$("#t_fin"); if(fin) fin.onclick=()=>go("ticket");
   const ch=$("#t_change"); if(ch) ch.onclick=()=>{ endLista(); go("buscar"); };
   const tm=$("#tomap"); if(tm) tm.onclick=()=>go("mapa",{mapSel:null});
@@ -4390,12 +4413,54 @@ function pickScan(found, fmt){
   $("#scanmsg").textContent="¿Es este? Pulsa OK. Si no, apunta a otro.";
 }
 function resetPick(){ SCAN.pick=null; SCAN.next=null; const a=$("#scanpick"), b=$("#scanok"); if(a) a.hidden=true; if(b) b.hidden=true; }
+/* ESCANEO RÁPIDO (en cadena): la cámara se queda abierta y cada escaneo suma 1 a la lista.
+   Se apunta en el momento (como «ME LLEVO 1»); un destello verde lo confirma. Para muchos de lo
+   mismo, «➕ Varios». Un mismo código no cuenta otra vez hasta pasados ~1,2 s (no contar de más). */
+const CHAIN_COOL=1200;
+function chainCount(){ const L=S.lista; let u=0,n=0; if(L) L.items.forEach(it=>{ if(it.delta<0&&!it.loan){ u+=-it.delta; n++; } }); return {u,n}; }
+function chainTot(){ const c=chainCount(), t=$("#chaintot"), f=$("#chainfin");
+  if(t) t.textContent=c.u?`Llevas ${c.u} ud${c.u===1?"":"s"} · ${c.n} producto${c.n===1?"":"s"}`:"Apunta al primer QR";
+  if(f) f.textContent=c.u?`✓ Terminar · ${c.u} ud${c.u===1?"":"s"}`:"✓ Terminar";
+  const v=$("#chainvar"); if(v) v.hidden=!(SCAN.chainLast&&S.products.get(SCAN.chainLast.code)); }
+function chainFlash(bad,k,n,s){ const el=$("#chainflash"); if(!el) return; el.classList.toggle("bad",!!bad);
+  $("#cfk").textContent=k; $("#cfn").textContent=n||""; $("#cfs").textContent=s||"";
+  el.hidden=false; el.style.animation="none"; void el.offsetWidth; el.style.animation="";
+  clearTimeout(chainFlash._t); chainFlash._t=setTimeout(()=>{ if(el) el.hidden=true; },1300); }
+async function chainAdd(p,qty){
+  if(navigator.vibrate) navigator.vibrate(70);
+  let done=0;
+  for(let i=0;i<qty;i++){ if((S.products.get(p.codigo)||p).cantidad<1) break; listaAdd(p,-1); const ok=await move(p.codigo,-1,true); if(ok) done++; else { listaAdd(p,1); break; } }
+  const it=S.lista.items.find(x=>x.code===p.codigo&&!x.loan), k=it?-it.delta:0, left=(S.products.get(p.codigo)||p).cantidad;
+  chainTot();
+  if(done) chainFlash(false, qty>1?`✓ +${done}`:"✓ +1", p.nombre, k>done?`Ya llevas ${k} · quedan ${left}`:`Quedan ${left} en el almacén`);
+  else chainFlash(true,"✗",p.nombre,"No se pudo apuntar, inténtalo otra vez");
+}
+function chainScan(found,fmt){
+  const {code}=resolveScan(found,fmt), p=code&&S.products.get(code), now=performance.now();
+  if(!p){ if(navigator.vibrate) navigator.vibrate([40,40,40]); SCAN.chainLast=null; chainFlash(true,"✗","No es un producto","Apunta al QR de una etiqueta del almacén"); return; }
+  if(SCAN.chainLast&&SCAN.chainLast.code===p.codigo&&now-SCAN.chainLast.at<CHAIN_COOL){ SCAN.chainLast.at=now; return; }
+  SCAN.chainLast={code:p.codigo,at:now}; chainTot();
+  if(p.prestamo){ if(navigator.vibrate) navigator.vibrate([40,40]); chainFlash(true,"🔁",p.nombre,"Es de préstamo: ábrelo aparte para «Llevar»"); return; }
+  if(p.cantidad<1){ if(navigator.vibrate) navigator.vibrate([40,40]); chainFlash(true,"✗",p.nombre,"No queda ninguno en el almacén"); return; }
+  chainAdd(p,1);
+}
+function chainMoreClose(){ const b=$("#chainmore"); if(b){ b.innerHTML=""; b.hidden=true; } }
+function chainMoreBox(){ const b=$("#chainmore"); if(!b) return; const p=SCAN.chainLast&&S.products.get(SCAN.chainLast.code);
+  if(!p){ chainMoreClose(); return; }
+  b.innerHTML=`<div class="cmq">¿Cuántos ${esc(p.nombre.split(" ")[0].toLowerCase())} más?</div><div class="cmrow">${[2,3,5,10,20].map(n=>`<button class="cmn" data-cm="${n}">+${n}</button>`).join("")}<button class="cmn cmx" id="cm_x">Cerrar</button></div>`;
+  b.hidden=false;
+  b.querySelectorAll("[data-cm]").forEach(x=>x.onclick=()=>{ const q=S.products.get(SCAN.chainLast.code); chainMoreClose(); if(q) chainAdd(q,+x.dataset.cm); });
+  $("#cm_x").onclick=chainMoreClose;
+}
+function openChain(){ if(!S.lista||!isTec()) return; S.scanFor="chain"; SCAN.chainLast=null; openScanner(); }
 function closeScanner(){
   resetPick();
   watchMotion(false);
   cancelAnimationFrame(SCAN.raf); SCAN.raf=0;
   if(SCAN.stream){ SCAN.stream.getTracks().forEach(t=>t.stop()); SCAN.stream=null; }
   const v=$("#scanvideo"); if(v) v.srcObject=null;
+  clearTimeout(chainFlash._t); const cb=$("#chainbar"), cf=$("#chainflash"), cm=$("#chainmore"), sb=$("#scanner .scanbar"), sf=$(".scanframe");
+  if(cb) cb.hidden=true; if(cf) cf.hidden=true; if(cm){ cm.innerHTML=""; cm.hidden=true; } if(sb) sb.hidden=false; if(sf) sf.classList.remove("chain");
   $("#scanner").hidden=true;
 }
 async function openScanner(){
@@ -4403,7 +4468,11 @@ async function openScanner(){
   try{ if(window.DeviceMotionEvent&&typeof DeviceMotionEvent.requestPermission==="function") DeviceMotionEvent.requestPermission().then(r=>{ if(r==="granted"&&SCAN.stream) watchMotion(true); }).catch(()=>{}); }catch(e){}
   if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)||IN_GAS){ $("#qrfile").click(); return; }
   SCAN.cand=null;
-  $("#scanner").hidden=false; $("#scanmsg").textContent=["link","bar","newbar","altabar"].includes(S.scanFor)?"Apunta al código de barras del producto":S.scanFor==="count"?"Apunta al código QR":"Apunta al QR o al código de barras";
+  $("#scanner").hidden=false;
+  const chain=S.scanFor==="chain", sb=$("#scanner .scanbar"), cb=$("#chainbar");
+  if(sb) sb.hidden=chain; if(cb) cb.hidden=!chain;
+  if(chain){ const cf=$("#chainflash"); if(cf) cf.hidden=true; const cm=$("#chainmore"); if(cm){ cm.innerHTML=""; cm.hidden=true; } chainTot(); }
+  $("#scanmsg").textContent=chain?"Apunta a cada QR · se suma solo":["link","bar","newbar","altabar"].includes(S.scanFor)?"Apunta al código de barras del producto":S.scanFor==="count"?"Apunta al código QR":"Apunta al QR o al código de barras";
   try{
     SCAN.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}},audio:false});
   }catch(e){
@@ -4448,7 +4517,8 @@ async function openScanner(){
         if(!found&&SCAN.cand) $("#scanmsg").textContent="Leyendo el código… no muevas el móvil";
       }
       if(found){ SCAN.cand=null;
-        if((!S.scanFor&&!isTec())||S.scanFor==="count") pickScan(found,fmt);   // several labels may be together: show the name and wait for OK
+        if(S.scanFor==="chain") chainScan(found,fmt);   // escaneo rápido: suma y sigue, no cierra
+        else if((!S.scanFor&&!isTec())||S.scanFor==="count") pickScan(found,fmt);   // several labels may be together: show the name and wait for OK
         else { if(navigator.vibrate) navigator.vibrate(60); closeScanner(); handleScanText(found,fmt); } }
     }catch(e){}
     finally{ SCAN.busy=false; }
@@ -4456,6 +4526,8 @@ async function openScanner(){
   SCAN.raf=requestAnimationFrame(tick);
 }
 $("#scanclose").onclick=()=>{ S.scanFor=null; closeScanner(); };
+$("#chainfin").onclick=()=>{ S.scanFor=null; closeScanner(); S.q=""; go("buscar"); };
+$("#chainvar").onclick=chainMoreBox;
 $("#scanok").onclick=()=>{ const P=SCAN.pick; closeScanner(); if(P) handleScanText(P.text,P.fmt); };
 $("#scanphoto").onclick=()=>{ closeScanner(); $("#qrfile").click(); };
 /* Barcode too worn to read: type the number printed under the bars. */
@@ -4532,7 +4604,7 @@ function applyData(r){
 function typing(){ const a=document.activeElement; return a&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA"||a.tagName==="SELECT"); }
 /* Each publish changes APP_VERSION. The phone checks for a newer copy of the page and reloads by itself,
    so nobody stays on an old version because of the browser cache. */
-const APP_VERSION="2026-11-30.2";
+const APP_VERSION="2026-11-30.3";
 async function checkUpdate(){
   try{
     const url=location.origin+location.pathname;
