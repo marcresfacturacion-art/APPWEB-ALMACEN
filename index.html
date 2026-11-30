@@ -463,7 +463,7 @@ const APP_URL = IN_GAS ? (BOOT.url||"") : location.origin + location.pathname;
 if(!BOOT.p) BOOT.p = new URLSearchParams(location.search).get("p") || "";
 /* Every read and write goes to the Apps Script server; stock changes run there under a lock. */
 /* Every write is counted, so a refresh that was already on its way can't bring back what was just changed. */
-const READ_FNS=new Set(["api_bootstrap","api_poll","api_techs","api_productMoves","api_history","api_adminLogin","api_catalog","api_barSearch","api_barIA","api_ppList","api_albList","api_pinList","api_adminEnter"]);
+const READ_FNS=new Set(["api_bootstrap","api_poll","api_techs","api_productMoves","api_history","api_adminLogin","api_catalog","api_barSearch","api_barIA","api_ppList","api_albList","api_pinList","api_adminEnter","api_cuadList","api_tgStatus"]);
 let WSEQ=0, WBUSY=0;
 function api(fn, ...args){
   if(READ_FNS.has(fn)) return apiRaw(fn, ...args);
@@ -579,7 +579,7 @@ const TIPOS = {salida:"Sacado", entrada:"Añadido", prestamo:"Préstamo", devolu
 const S = { view:"login", lista:null, listaPrev:null, modo:null, rev:null, actAs:null, code:null, q:"", products:new Map(), loaded:false, canWrite:true,
   db:null, user:null, assets:null, downloads:null, uid:null, moves:[], unMoves:null, mapSel:null, editCode:null, amount:1, busy:false, openGroups:new Set(),
   techs:[], techsLoaded:false, tecnico:null, pending:null, adminOk:false, adminDoc:undefined, adminTab:"hist", hist:[], unHist:null,
-  hf:{tec:"", tipo:"", q:""}, pinFor:null, pinShow:null, normasFor:null, normasBack:null, pinVal:"", pinMsg:"", pinBusy:false, pinEdit:null, hasPassword:false, adminToken:null, sheetUrl:"", sheet:null, destino:null, destStep:"q1", destNew:false, empresa:"", comunidad:"", clientes:[], appClients:[], listClients:[], proveedores:[], loans:[], rc:{shelf:"",counts:{},cur:null,val:"",done:{},w:false}, qrCm:4, qrSkip:new Set(), cat:null, catVer:null, catLoading:false, catSku:null, prefill:null, catImp:null, plate:null, niv:{}, lados:{}, fam:{}, baldas:{}, bars:new Map(), bar:"", barPick:null, minQ:"", pp:null, ppTab:"porpedir", ppSel:null, ppArr:null, ppQ:"", ppCode:"", ppLines:[{v:"",c:""}], ppLoading:false, ppMark:new Set(), alb:null, albs:null, adminWant:null, lastActive:Date.now(), tabId:Math.random().toString(36).slice(2) };
+  hf:{tec:"", tipo:"", q:""}, pinFor:null, pinShow:null, normasFor:null, normasBack:null, pinVal:"", pinMsg:"", pinBusy:false, pinEdit:null, hasPassword:false, adminToken:null, sheetUrl:"", sheet:null, destino:null, destStep:"q1", destNew:false, empresa:"", comunidad:"", clientes:[], appClients:[], listClients:[], proveedores:[], loans:[], rc:{shelf:"",counts:{},cur:null,val:"",done:{},w:false}, qrCm:4, qrSkip:new Set(), cat:null, catVer:null, catLoading:false, catSku:null, prefill:null, catImp:null, plate:null, niv:{}, lados:{}, fam:{}, baldas:{}, bars:new Map(), bar:"", barPick:null, minQ:"", pp:null, ppTab:"porpedir", ppSel:null, ppArr:null, ppQ:"", ppCode:"", ppLines:[{v:"",c:""}], ppLoading:false, ppMark:new Set(), alb:null, albs:null, cuad:null, cuadIn:"", cuadBusy:false, tg:null, adminWant:null, lastActive:Date.now(), tabId:Math.random().toString(36).slice(2) };
 
 const $ = s => document.querySelector(s);
 const app = $("#app");
@@ -2776,19 +2776,20 @@ function viewAdmEnter(){
   };
 }
 const isAdmNew = () => !!(S.admNew&&S.adminOk&&S.adminToken&&canRestricted());
-const ADM_TITLES={hist:"Historial", parte:"Stock del día", ped:"Pedir", pp:"Por pedir", rec:"Recuento", pc:"Contabilizar", tec:"Técnicos", pre:"Préstamos", qr:"Etiquetas QR"};
+const ADM_TITLES={hist:"Historial", parte:"Stock del día", ped:"Pedir", pp:"Por pedir", cuad:"Cuaderno", rec:"Recuento", pc:"Contabilizar", tec:"Técnicos", pre:"Préstamos", qr:"Etiquetas QR"};
 function openAdm(tab){
   S.browse=false; S.adminTab=tab; S.pinShow=null;
   if(tab==="hist"){ S.hm=ymOf(new Date()); S.histOpen=new Set([new Date().toDateString()]); S.histAll=new Set(); loadHist(); }
   if(tab==="parte"){ S.pd=new Date().toDateString(); loadHist(ymOf(new Date())); }
   if(tab==="pp"){ S.ppSel=null; S.ppArr=null; if(S.pp) loadPP(); }
+  if(tab==="cuad") loadCuad();
   if(tab==="pc"&&!S.histRecent) loadRecent();
   go("admin");
 }
 function viewTiles(){
   const n=cartGet().items.length;
   const T=[["buscar","🔎","Buscar",""],["mapa","🗺️","Mapa",""],["hist","📋","Historial","por días"],["parte","📄","Actualización de stock","parte del día"],
-    ["pp","🧾","Pedir",`y Por pedir${ppCount()?` · ${ppCount()}`:""}`],["pre","🔁","Préstamos",S.loans.length?`${S.loans.length} fuera`:""],["qr","🏷️","Etiquetas QR",""],["rec","🔢","Recuento",""],
+    ["pp","🧾","Pedir",`y Por pedir${ppCount()?` · ${ppCount()}`:""}`],["cuad","📓","Cuaderno","notas y avisos"],["pre","🔁","Préstamos",S.loans.length?`${S.loans.length} fuera`:""],["qr","🏷️","Etiquetas QR",""],["rec","🔢","Recuento",""],
     ...(canAlta()?[["alta","➕","Material nuevo",""]]:[]),["tec","👷","Técnicos","y PIN"],...(isPC()?[["pc","🖥","Contabilizar","en el ordenador"]]:[])];
   app.innerHTML=`
     ${S.destino?`<div class="destbar"><span>Para: <b>${esc(destLabel())}</b></span><button class="linkbtn" id="d_change">Cambiar</button></div>`:""}
@@ -3001,7 +3002,7 @@ function viewAdmin(){
     app.innerHTML=(S.adminTab==="ped"||S.adminTab==="pp")?`<div class="tabs" role="tablist"><button role="tab" aria-selected="${S.adminTab==="ped"}" data-tab="ped">Pedir${lowList().length?` (${lowList().length})`:""}</button><button role="tab" aria-selected="${S.adminTab==="pp"}" data-tab="pp">Por pedir${ppCount()?` (${ppCount()})`:""}</button></div><div id="adm"></div>`:`<div id="adm"></div>`;
     app.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{ S.adminTab=b.dataset.tab; if(S.adminTab==="pp"){ S.ppSel=null; S.ppArr=null; if(S.pp) loadPP(); } render(); });
     if(S.adminTab==="pc"&&!isPC()) S.adminTab="rec";
-    ({hist:viewHist, parte:viewParte, ped:viewOrder, pp:viewPP, rec:viewRecount, pc:viewPC, tec:viewTechs, pre:viewLoans, qr:viewQR})[S.adminTab]();
+    ({hist:viewHist, parte:viewParte, ped:viewOrder, pp:viewPP, cuad:viewCuad, rec:viewRecount, pc:viewPC, tec:viewTechs, pre:viewLoans, qr:viewQR})[S.adminTab]();
     return;
   }
   app.innerHTML = `
@@ -3009,6 +3010,7 @@ function viewAdmin(){
       <button role="tab" aria-selected="${S.adminTab==="hist"}" data-tab="hist">Historial</button>
       <button role="tab" aria-selected="${S.adminTab==="ped"}" data-tab="ped">Pedir${lowList().length?` (${lowList().length})`:""}</button>
       <button role="tab" aria-selected="${S.adminTab==="pp"}" data-tab="pp">Por pedir${ppCount()?` (${ppCount()})`:""}</button>
+      <button role="tab" aria-selected="${S.adminTab==="cuad"}" data-tab="cuad">Cuaderno</button>
       <button role="tab" aria-selected="${S.adminTab==="rec"}" data-tab="rec">Recuento</button>
       ${isPC()?`<button role="tab" aria-selected="${S.adminTab==="pc"}" data-tab="pc">🖥 Contabilizar</button>`:""}
       <button role="tab" aria-selected="${S.adminTab==="tec"}" data-tab="tec">Técnicos</button>
@@ -3016,9 +3018,65 @@ function viewAdmin(){
       <button role="tab" aria-selected="${S.adminTab==="qr"}" data-tab="qr">Etiquetas QR</button>
     </div>
     <div id="adm"></div>`;
-  app.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{ S.adminTab=b.dataset.tab; S.pinShow=null; if(S.adminTab==="hist"){ S.hm=ymOf(new Date()); loadHist(); } if(S.adminTab==="pp"){ S.ppSel=null; S.ppArr=null; if(S.pp) loadPP(); } viewAdmin(); });
+  app.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{ S.adminTab=b.dataset.tab; S.pinShow=null; if(S.adminTab==="hist"){ S.hm=ymOf(new Date()); loadHist(); } if(S.adminTab==="pp"){ S.ppSel=null; S.ppArr=null; if(S.pp) loadPP(); } if(S.adminTab==="cuad") loadCuad(); viewAdmin(); });
   if(S.adminTab==="pc"&&!isPC()) S.adminTab="rec";
-  ({hist:viewHist, ped:viewOrder, pp:viewPP, rec:viewRecount, pc:viewPC, tec:viewTechs, pre:viewLoans, qr:viewQR})[S.adminTab]();
+  ({hist:viewHist, ped:viewOrder, pp:viewPP, cuad:viewCuad, rec:viewRecount, pc:viewPC, tec:viewTechs, pre:viewLoans, qr:viewQR})[S.adminTab]();
+}
+
+/* ---------- Cuaderno (Xavi, 30-11-2026): apuntar cualquier cosa (pedidos, tareas, notas),
+   desde la app o desde el bot de Telegram. Aviso diario a las 7:40 con lo pendiente + bajo mínimo.
+   Solo administrativos. ---------- */
+async function loadCuad(){
+  if(!S.adminOk||!S.adminToken) return;
+  try{
+    const [c,t]=await Promise.all([api("api_cuadList",S.adminToken), api("api_tgStatus",S.adminToken).catch(()=>null)]);
+    S.cuad=c||{items:[],hechos:[]}; if(t) S.tg=t;
+  }catch(e){ S.cuad=S.cuad||{items:[],hechos:[]}; }
+  if(S.view==="admin"&&S.adminTab==="cuad") viewAdmin();
+}
+function cuadDay(ms){ if(!ms) return ""; const d=new Date(Number(ms)); return d.toLocaleDateString("es-ES",{day:"numeric",month:"short"}); }
+async function cuadAct(fn,...a){ try{ await api(fn,S.adminToken,...a); }catch(e){ toast("No se pudo, prueba otra vez."); } await loadCuad(); }
+function viewCuad(){
+  const box=$("#adm")||app, c=S.cuad, tg=S.tg||{};
+  if(!c){ box.innerHTML=`<div class="empty">Cargando el cuaderno…</div>`; return; }
+  const pend=c.items||[], done=c.hechos||[];
+  const tgLine = !tg.token
+    ? `<p class="note">El bot de Telegram todavía no está puesto. En cuanto pongas el token te aviso aquí.</p>`
+    : tg.chat
+      ? `<p class="note">✅ Telegram conectado${tg.bot?` (@${esc(tg.bot)})`:""}. Te llega el resumen cada día a las 7:40.</p><button class="btn" id="cu_test">Enviar un mensaje de prueba</button>`
+      : `<p class="note">Falta un último paso: abre el bot${tg.bot?` <b>@${esc(tg.bot)}</b>`:""} en Telegram y pulsa <b>Start</b> (o escribe /start).</p>${tg.bot?`<a class="btn" href="https://t.me/${esc(tg.bot)}" target="_blank" rel="noopener">Abrir el bot en Telegram</a>`:""}<button class="btn" id="cu_conn">Volver a conectar</button>`;
+  box.innerHTML=`
+    <div class="cuad">
+      <div class="field"><span class="label">Apunta algo (lo que te pidan o tengas que hacer)</span>
+        <textarea id="cu_in" rows="2" placeholder="Ej.: Cristian – guantes nitrilo talla L">${esc(S.cuadIn||"")}</textarea></div>
+      <button class="btn primary block" id="cu_add"${S.cuadBusy?" disabled":""}>${S.cuadBusy?"Guardando…":"➕ Apuntar"}</button>
+
+      <div class="label" style="margin-top:16px">Pendiente${pend.length?` (${pend.length})`:""}</div>
+      ${pend.length?`<div class="list">${pend.map(o=>`
+        <div class="loan"><span class="txt"><div class="name">${esc(o.texto)}</div><div class="sub">${o.origen==="telegram"?"📨 Telegram":esc(o.creadoPor||"app")} · ${cuadDay(o.creado)}</div></span>
+          <span style="display:flex;gap:6px"><button class="btn" data-done="${esc(o.id)}">✓ Hecho</button><button class="linkbtn" data-del="${esc(o.id)}">🗑</button></span></div>`).join("")}</div>`
+        :`<div class="empty">No hay nada pendiente. 🎉</div>`}
+
+      ${done.length?`<details style="margin-top:14px"><summary>Hechos (${done.length})</summary>
+        <div class="list" style="margin-top:8px">${done.map(o=>`<div class="loan"><span class="txt"><div class="name" style="text-decoration:line-through;opacity:.7">${esc(o.texto)}</div><div class="sub">hecho ${cuadDay(o.hecho)}</div></span><button class="linkbtn" data-undo="${esc(o.id)}">↩ Deshacer</button></div>`).join("")}</div></details>`:""}
+
+      <div class="card" style="margin-top:18px;padding:12px">
+        <div class="label">📨 Aviso por Telegram</div>
+        ${tgLine}
+      </div>
+    </div>`;
+  const ta=$("#cu_in"); if(ta) ta.oninput=e=>{ S.cuadIn=e.target.value; };
+  $("#cu_add").onclick=async()=>{
+    const v=(S.cuadIn||"").trim(); if(!v){ if(ta) ta.focus(); return; }
+    S.cuadBusy=true; viewCuad();
+    try{ await api("api_cuadAdd",S.adminToken,v); S.cuadIn=""; toast("Apuntado 👍"); }catch(e){ toast("No se pudo, prueba otra vez."); }
+    S.cuadBusy=false; await loadCuad();
+  };
+  box.querySelectorAll("[data-done]").forEach(b=>b.onclick=()=>cuadAct("api_cuadDone",b.dataset.done));
+  box.querySelectorAll("[data-undo]").forEach(b=>b.onclick=()=>cuadAct("api_cuadDone",b.dataset.undo,false));
+  box.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>cuadAct("api_cuadDelete",b.dataset.del));
+  const cn=$("#cu_conn"); if(cn) cn.onclick=async()=>{ cn.disabled=true; cn.textContent="Conectando…"; try{ const r=await api("api_tgConnect",S.adminToken); if(r&&r.err==="notoken") toast("Falta poner el token del bot."); }catch(e){ toast("No se pudo conectar."); } await loadCuad(); };
+  const tt=$("#cu_test"); if(tt) tt.onclick=async()=>{ tt.disabled=true; try{ const r=await api("api_tgTest",S.adminToken); toast(r&&r.ok?"Mensaje enviado ✅":"No se pudo enviar."); }catch(e){ toast("No se pudo enviar."); } tt.disabled=false; };
 }
 
 function viewAdminLock(){
@@ -4441,7 +4499,7 @@ function applyData(r){
 function typing(){ const a=document.activeElement; return a&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA"||a.tagName==="SELECT"); }
 /* Each publish changes APP_VERSION. The phone checks for a newer copy of the page and reloads by itself,
    so nobody stays on an old version because of the browser cache. */
-const APP_VERSION="2026-11-27.4";
+const APP_VERSION="2026-11-30.1";
 async function checkUpdate(){
   try{
     const url=location.origin+location.pathname;

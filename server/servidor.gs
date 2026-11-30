@@ -536,12 +536,13 @@ function instalar() {
  * Propiedades de la secuencia de comandos), esa es la contraseña en todos los móviles y no se puede cambiar desde la app.
  */
 var TTL_INV_ = 60, TTL_TEC_ = 120, TTL_CLI_ = 1800;
-var READS_ = { api_bootstrap: 1, api_poll: 1, api_techs: 1, api_productMoves: 1, api_history: 1, api_adminLogin: 1, api_catalog: 1, api_plate: 1, api_barSearch: 1, api_barIA: 1, api_ppList: 1, api_albRead: 1, api_albList: 1, api_pinLogin: 1, api_pinList: 1, api_adminEnter: 1 };
+var READS_ = { api_bootstrap: 1, api_poll: 1, api_techs: 1, api_productMoves: 1, api_history: 1, api_adminLogin: 1, api_catalog: 1, api_plate: 1, api_barSearch: 1, api_barIA: 1, api_ppList: 1, api_albRead: 1, api_albList: 1, api_pinLogin: 1, api_pinList: 1, api_adminEnter: 1, api_cuadList: 1, api_tgStatus: 1 };
 
 function doPost(e) {
   var out;
   try {
     var req = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    if (req && (req.update_id !== undefined || req.message || req.edited_message)) return tgWebhook_(req);
     var fns = {
       api_bootstrap: fastBootstrap_, api_poll: fastPoll_, api_techs: api_techs,
       api_productMoves: productMoves_, api_move: api_move, api_lend: api_lend, api_return: api_return,
@@ -554,7 +555,9 @@ function doPost(e) {
       api_setBarcode: setBarcode_, api_barSearch: barSearch_, api_barIA: barIA_, api_setBaldas: setBaldas_,
       api_ppList: ppList_, api_ppSave: ppSave_, api_ppDelete: ppDelete_, api_ppArrive: ppArrive_,
       api_albRead: albRead_, api_albSave: albSave_, api_albList: albList_,
-      api_pinLogin: pinLogin_, api_setPin: setPin_, api_devReset: devReset_, api_acceptNormas: acceptNormas_, api_pinList: pinList_
+      api_pinLogin: pinLogin_, api_setPin: setPin_, api_devReset: devReset_, api_acceptNormas: acceptNormas_, api_pinList: pinList_,
+      api_cuadList: cuadList_, api_cuadAdd: cuadAdd_, api_cuadDone: cuadDone_, api_cuadDelete: cuadDelete_,
+      api_tgConnect: tgConnect_, api_tgStatus: tgStatus_, api_tgTest: tgTest_
     };
     addShelves_();
     mayusculas_();
@@ -562,6 +565,7 @@ function doPost(e) {
     baldas11_();
     tecnicos13_();
     nombresFaciles_();
+    tgMaintain_();
     var fn = fns[req.fn];
     out = fn ? fn.apply(null, Array.isArray(req.args) ? req.args : []) : { err: 'bad', msg: 'función desconocida' };
     if (fn && !READS_[req.fn]) dropCache_(req.fn === 'api_addClient');
@@ -1702,4 +1706,207 @@ function acceptNormas_(tecId, version) {
       return { ok: true, techs: techsOut_() };
     });
   });
+}
+
+/* ============================================================
+ * CUADERNO + TELEGRAM (pedido de Xavi, 30-11-2026)
+ * Un cuaderno para cualquier cosa (pedidos, tareas, notas). Se puede escribir
+ * desde la app o desde el bot de Telegram. Cada día a las 7:40 (Europe/Madrid)
+ * el bot manda el resumen: productos bajo mínimo + lo pendiente del cuaderno.
+ * El token del bot va en la propiedad TELEGRAM_TOKEN (nunca en el código ni en el chat).
+ * ============================================================ */
+var CUAD_SHEET_ = 'Cuaderno';
+var CUAD_COLS_ = ['id', 'texto', 'tipo', 'hecho', 'creado', 'creadoPor', 'origen'];
+var CUAD_HEAD_ = ['Id', 'Qué', 'Tipo', 'Hecho', 'Creado', 'Creado por', 'Origen'];
+function cuadSheet_() {
+  var ss = ss_(), sh = ss.getSheetByName(CUAD_SHEET_);
+  if (!sh) {
+    sh = ss.insertSheet(CUAD_SHEET_);
+    sh.getRange(1, 1, 1, CUAD_HEAD_.length).setValues([CUAD_HEAD_]).setFontWeight('bold');
+    sh.setFrozenRows(1); sh.getRange('A:A').setNumberFormat('@');
+  }
+  return sh;
+}
+function cuadRows_() {
+  var sh = sh_(CUAD_SHEET_), n = sh ? sh.getLastRow() : 0;
+  if (n < 2) return [];
+  return sh.getRange(2, 1, n - 1, CUAD_COLS_.length).getValues().map(function (r, i) {
+    var o = { _row: i + 2 }; CUAD_COLS_.forEach(function (k, j) { o[k] = plain_(r[j]); }); return o;
+  }).filter(function (o) { return o.id; });
+}
+function cuadOut_(o) {
+  return { id: String(o.id), texto: String(o.texto || ''), tipo: String(o.tipo || 'nota'),
+    hecho: Number(o.hecho) || 0, creado: Number(o.creado) || 0, creadoPor: String(o.creadoPor || ''), origen: String(o.origen || 'app') };
+}
+/* Apunta una línea nueva (sin pedir token: lo usan la app y el bot). Devuelve el objeto o null. */
+function cuadAddRaw_(texto, tipo, origen, por) {
+  texto = str_(texto, 500); if (!texto) return null;
+  tipo = (tipo === 'tarea' || tipo === 'pedir') ? tipo : 'nota';
+  return locked_(function () {
+    var sh = cuadSheet_();
+    var o = { id: 'cu-' + Utilities.getUuid().slice(0, 8), texto: texto, tipo: tipo, hecho: '', creado: new Date(), creadoPor: str_(por, 80), origen: origen || 'app' };
+    sh.appendRow(CUAD_COLS_.map(function (k) { return cell_(o[k]); }));
+    o._row = sh.getLastRow();
+    return o;
+  });
+}
+function cuadList_(token) {
+  return guard_(function () {
+    admin_(token);
+    var all = cuadRows_(), pend = [], done = [];
+    all.forEach(function (o) { (o.hecho ? done : pend).push(o); });
+    done.sort(function (a, b) { return (Number(b.hecho) || 0) - (Number(a.hecho) || 0); });
+    return { items: pend.map(cuadOut_), hechos: done.slice(0, 40).map(cuadOut_) };
+  });
+}
+function cuadAdd_(token, texto, tipo) {
+  return guard_(function () {
+    var t = admin_(token), o = cuadAddRaw_(texto, tipo, 'app', t.nombre);
+    if (!o) return { err: 'bad' };
+    return { ok: true, item: cuadOut_(o) };
+  });
+}
+function cuadDone_(token, id, hecho) {
+  return guard_(function () {
+    admin_(token);
+    return locked_(function () {
+      var o = cuadRows_().filter(function (x) { return String(x.id) === String(id); })[0];
+      if (!o) return { err: 'gone' };
+      var col = CUAD_COLS_.indexOf('hecho') + 1;
+      sh_(CUAD_SHEET_).getRange(o._row, col, 1, 1).setValues([[hecho === false ? '' : new Date()]]);
+      return { ok: true };
+    });
+  });
+}
+function cuadDelete_(token, id) {
+  return guard_(function () {
+    admin_(token);
+    return locked_(function () {
+      var o = cuadRows_().filter(function (x) { return String(x.id) === String(id); })[0];
+      if (!o) return { ok: true };
+      sh_(CUAD_SHEET_).deleteRow(o._row);
+      return { ok: true };
+    });
+  });
+}
+
+/* ---------- Telegram ---------- */
+function tgToken_() { return String(PropertiesService.getScriptProperties().getProperty('TELEGRAM_TOKEN') || '').trim(); }
+function tgChat_() { return String(PropertiesService.getScriptProperties().getProperty('TG_CHAT') || '').trim(); }
+function tgApi_(method, payload) {
+  var token = tgToken_(); if (!token) return { ok: false, error: 'notoken' };
+  try {
+    var res = UrlFetchApp.fetch('https://api.telegram.org/bot' + token + '/' + method, {
+      method: 'post', contentType: 'application/json', payload: JSON.stringify(payload || {}), muteHttpExceptions: true });
+    var j = JSON.parse(res.getContentText() || '{}'); return j;
+  } catch (e) { return { ok: false, error: String(e) }; }
+}
+function tgSend_(text) {
+  var chat = tgChat_(); if (!chat || !text) return false;
+  var r = tgApi_('sendMessage', { chat_id: chat, text: String(text).slice(0, 4000), disable_web_page_preview: true });
+  return !!(r && r.ok);
+}
+/* Mensajes que llegan al bot (webhook). Solo responde al dueño (el primero que escribe /start). */
+function tgWebhook_(req) {
+  try {
+    var m = req.message || req.edited_message;
+    if (m && m.text && m.chat) {
+      var chatId = String(m.chat.id), text = String(m.text).trim(), owner = tgChat_();
+      if (/^\/start\b/i.test(text)) {
+        if (!owner) { PropertiesService.getScriptProperties().setProperty('TG_CHAT', chatId); owner = chatId; }
+        tgApi_('sendMessage', { chat_id: chatId, text: chatId === owner
+          ? '✅ Conectado. Escríbeme aquí lo que te pidan o lo que tengas que hacer y lo guardo en el cuaderno. Cada día a las 7:40 te mando el resumen. Escribe /resumen para verlo ahora.'
+          : 'Este bot ya está en uso.' });
+      } else if (!owner) {
+        tgApi_('sendMessage', { chat_id: chatId, text: 'Escribe /start para empezar.' });
+      } else if (chatId !== owner) {
+        /* no es el dueño: no se guarda nada */
+      } else if (/^\/(resumen|hoy)\b/i.test(text)) {
+        tgApi_('sendMessage', { chat_id: chatId, text: buildDigest_() });
+      } else if (/^\//.test(text)) {
+        tgApi_('sendMessage', { chat_id: chatId, text: 'Para ver lo pendiente: /resumen. Para apuntar algo, escríbelo sin la barra.' });
+      } else if (text) {
+        cuadAddRaw_(text, 'nota', 'telegram', 'Telegram');
+        tgApi_('sendMessage', { chat_id: chatId, text: '📝 Apuntado: ' + text });
+      }
+    }
+  } catch (err) { /* nunca romper el webhook */ }
+  return ContentService.createTextOutput('ok').setMimeType(ContentService.MimeType.TEXT);
+}
+/* Deja el webhook y el aviso diario puestos cuando hay token. Barato tras la 1ª vez (propiedades). */
+function tgMaintain_() {
+  try {
+    var token = tgToken_(); if (!token) return;
+    var props = PropertiesService.getScriptProperties(), url = '';
+    try { url = ScriptApp.getService().getUrl() || ''; } catch (e) { url = ''; }
+    if (url && props.getProperty('TG_HOOK') !== url) {
+      var r = tgApi_('setWebhook', { url: url });
+      if (r && r.ok) props.setProperty('TG_HOOK', url);
+    }
+    var want = props.getProperty('TG_HORA') || '7:40';
+    if (props.getProperty('TG_TRIG') !== want) {
+      ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'avisoDiario') ScriptApp.deleteTrigger(t); });
+      var hm = String(want).split(':'), h = Math.min(23, Math.max(0, parseInt(hm[0], 10) || 7)), mi = Math.min(59, Math.max(0, parseInt(hm[1], 10) || 40));
+      ScriptApp.newTrigger('avisoDiario').timeBased().everyDays(1).atHour(h).nearMinute(mi).inTimezone('Europe/Madrid').create();
+      props.setProperty('TG_TRIG', want);
+    }
+  } catch (err) { /* si Telegram o los triggers fallan, la app sigue igual */ }
+}
+/* Botón «Conectar Telegram» (solo administrativos): fuerza a poner el webhook y el aviso. */
+function tgConnect_(token) {
+  return guard_(function () {
+    admin_(token);
+    if (!tgToken_()) return { err: 'notoken' };
+    var props = PropertiesService.getScriptProperties();
+    props.deleteProperty('TG_HOOK'); props.deleteProperty('TG_TRIG');
+    tgMaintain_();
+    var me = tgApi_('getMe', {});
+    return { ok: true, bot: (me && me.ok && me.result) ? me.result.username : '', chat: !!tgChat_() };
+  });
+}
+function tgStatus_(token) {
+  return guard_(function () {
+    admin_(token);
+    var has = !!tgToken_(), bot = '';
+    if (has) { var me = tgApi_('getMe', {}); bot = (me && me.ok && me.result) ? me.result.username : ''; }
+    return { token: has, chat: !!tgChat_(), bot: bot };
+  });
+}
+function tgTest_(token) {
+  return guard_(function () {
+    admin_(token);
+    if (!tgToken_()) return { err: 'notoken' };
+    if (!tgChat_()) return { err: 'nochat' };
+    return { ok: tgSend_('🔔 Prueba del almacén: el aviso funciona. Cada día a las 7:40 te llegará el resumen.') };
+  });
+}
+/* El resumen diario: productos bajo mínimo + lo pendiente del cuaderno. */
+function buildDigest_() {
+  var lines = ['🏭 Almacén Marcres — resumen de hoy', ''];
+  var low = [];
+  rows_('Productos').forEach(function (p) {
+    var min = Number(p.minimo) || 0, q = Number(p.cantidad) || 0;
+    if (min > 0 && q < min) low.push({ n: String(p.nombre || p.codigo), q: q, min: min });
+  });
+  low.sort(function (a, b) { return (a.q - a.min) - (b.q - b.min); });
+  if (low.length) {
+    lines.push('⚠️ Por debajo del mínimo (' + low.length + '):');
+    low.slice(0, 40).forEach(function (x) { lines.push('• ' + x.n + ' — quedan ' + x.q + ' (mínimo ' + x.min + ')'); });
+    if (low.length > 40) lines.push('… y ' + (low.length - 40) + ' más');
+    lines.push('');
+  }
+  var pend = cuadRows_().filter(function (o) { return !o.hecho; });
+  if (pend.length) {
+    lines.push('📝 Tu cuaderno (' + pend.length + ' sin hacer):');
+    pend.slice(0, 40).forEach(function (o) { lines.push('• ' + String(o.texto)); });
+    if (pend.length > 40) lines.push('… y ' + (pend.length - 40) + ' más');
+    lines.push('');
+  }
+  if (!low.length && !pend.length) lines.push('✅ Hoy no hay nada pendiente. ¡Buen día!');
+  else lines.push('Cuando lo pidas o lo hagas, márcalo en la app o dímelo por aquí.');
+  return lines.join('\n');
+}
+/* La ejecuta el disparador diario (7:40 Madrid). */
+function avisoDiario() {
+  try { if (tgToken_() && tgChat_()) tgSend_(buildDigest_()); } catch (e) { }
 }
