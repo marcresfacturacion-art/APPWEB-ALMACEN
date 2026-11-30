@@ -333,6 +333,8 @@ form.edit .check span{flex:1;min-width:0}
 .tq{font-family:var(--f-display);font-weight:700;font-size:28px;margin:0}
 .tchoice{display:flex;align-items:center;gap:14px;width:100%;min-height:96px;padding:12px 18px;border-radius:20px;border:3px solid var(--accent);background:var(--surface);color:var(--accent);text-align:left;cursor:pointer}
 .tchoice .ci{font-size:40px;line-height:1}.tchoice b{display:block;font-family:var(--f-display);font-weight:700;font-size:26px;letter-spacing:.03em}.tchoice small{display:block;font-size:15px;color:var(--muted);font-weight:600}
+.tchoice.look{border-color:var(--ok,#2D6A4F);color:var(--ok,#2D6A4F)}.tchoice.look small{color:var(--ok,#2D6A4F);opacity:.8}
+.lookbar{background:#E7F0EA;color:#1E4E39;font-weight:700;font-size:14px;letter-spacing:.02em;text-align:center;border-radius:12px;padding:9px 12px;margin-bottom:12px}
 .tdest{background:var(--accent);color:var(--accent-fg);border-radius:14px;padding:10px 14px;font-size:15px;font-weight:600}.tdest b{display:block;font-family:var(--f-display);font-size:23px;letter-spacing:.02em}
 .tdest.small b{font-size:19px}
 .tlist{background:var(--surface);border:2px solid var(--line);border-radius:14px;overflow:hidden}
@@ -578,7 +580,7 @@ const TIPOS = {salida:"Sacado", entrada:"Añadido", prestamo:"Préstamo", devolu
 
 const S = { view:"login", lista:null, listaPrev:null, modo:null, rev:null, actAs:null, code:null, q:"", products:new Map(), loaded:false, canWrite:true,
   db:null, user:null, assets:null, downloads:null, uid:null, moves:[], unMoves:null, mapSel:null, editCode:null, amount:1, busy:false, openGroups:new Set(),
-  techs:[], techsLoaded:false, tecnico:null, pending:null, adminOk:false, adminDoc:undefined, adminTab:"hist", hist:[], unHist:null,
+  techs:[], techsLoaded:false, tecnico:null, pending:null, mirar:false, adminOk:false, adminDoc:undefined, adminTab:"hist", hist:[], unHist:null,
   hf:{tec:"", tipo:"", q:""}, pinFor:null, pinShow:null, normasFor:null, normasBack:null, pinVal:"", pinMsg:"", pinBusy:false, pinEdit:null, hasPassword:false, adminToken:null, sheetUrl:"", sheet:null, destino:null, destStep:"q1", destNew:false, empresa:"", comunidad:"", clientes:[], appClients:[], listClients:[], proveedores:[], loans:[], rc:{shelf:"",counts:{},cur:null,val:"",done:{},w:false}, qrCm:4, qrSkip:new Set(), cat:null, catVer:null, catLoading:false, catSku:null, prefill:null, catImp:null, plate:null, niv:{}, lados:{}, fam:{}, baldas:{}, bars:new Map(), bar:"", barPick:null, minQ:"", pp:null, ppTab:"porpedir", ppSel:null, ppArr:null, ppQ:"", ppCode:"", ppLines:[{v:"",c:""}], ppLoading:false, ppMark:new Set(), alb:null, albs:null, cuad:null, cuadIn:"", cuadBusy:false, tg:null, adminWant:null, lastActive:Date.now(), tabId:Math.random().toString(36).slice(2) };
 
 const $ = s => document.querySelector(s);
@@ -612,7 +614,7 @@ function go(view, extra={}){
   if (!S.tecnico && !OPEN_VIEWS.has(view)) { if(view==="ficha"&&extra.code) S.pending=extra.code; view="login"; extra={}; }
   if (S.modo==="rev" && S.tecnico && view==="buscar") view="revision";
   if (S.tecnico && !isTec() && !S.destino && S.modo!=="rev" && !["destino","login","normas","modo","revision"].includes(view)) { if(view==="ficha"&&extra.code) S.pending=extra.code; view="destino"; extra={}; }
-  if (isTec() && !S.lista && view==="ficha") { if(extra.code) S.pending=extra.code; view="buscar"; extra={}; }
+  if (isTec() && !S.lista && !S.mirar && view==="ficha") { if(extra.code) S.pending=extra.code; view="buscar"; extra={}; }
   if (!(view==="ficha" && extra.code===S.code)) S.sheet=null;
   S.prefill=null; S.newBar=null; S.editBar=null;
   if(view!=="alta"&&view!=="editar") resumeClear();
@@ -854,7 +856,7 @@ function enter(t, tk){
 }
 function logout(msg){
   if(S.cat&&S.cat.admin) S.cat={ver:S.cat.ver, items:S.cat.items.map(r=>r.slice(0,4)), admin:false};
-  S.tecnico=null; S.lista=null; S.listaPrev=null; S.modo=null; S.rev=null; S.actAs=null; S.admFor=null; S.admNew=false; S.browse=false; S.histM={}; S.histRecent=false; S.cart=null; S.pinFor=null; S.pinShow=null; S.normasFor=null; S.pinVal=""; S.adminOk=false; S.adminToken=null; S.changePw=false; S.hist=[]; S.q=""; S.sheet=null; S.destino=null; S.destStep="q1"; S.empresa=""; S.comunidad=""; S.rc={shelf:"",counts:{},cur:null,val:"",done:{},w:false};
+  S.tecnico=null; S.lista=null; S.listaPrev=null; S.mirar=false; S.pending=null; S.modo=null; S.rev=null; S.actAs=null; S.admFor=null; S.admNew=false; S.browse=false; S.histM={}; S.histRecent=false; S.cart=null; S.pinFor=null; S.pinShow=null; S.normasFor=null; S.pinVal=""; S.adminOk=false; S.adminToken=null; S.changePw=false; S.hist=[]; S.q=""; S.sheet=null; S.destino=null; S.destStep="q1"; S.empresa=""; S.comunidad=""; S.rc={shelf:"",counts:{},cur:null,val:"",done:{},w:false};
   go("login"); if(msg) toast(msg);
 }
 
@@ -969,22 +971,29 @@ function myLoansHtml(){
 }
 function viewTecHome(){
   const L=S.lista, first=esc(meName().split(" ")[0]);
+  if(!L && S.mirar){ return viewTecLook(); }
   if(!L){
-    const van=myVan();
+    const van=myVan(), taking=!!(S.pending&&S.products.has(S.pending));
+    const takeName=taking?esc((S.products.get(S.pending)||{}).nombre||""):"";
     app.innerHTML=`<section class="tec">
       <div class="hello">${S.modo==="lista"?`Lista de ${first}`:`Hola, ${first} 👋`}</div>
-      <h2 class="tq">¿Para dónde es?</h2>
-      ${S.pending?`<p class="note">Primero elige para dónde es. Después se abre el producto.</p>`:""}
+      <h2 class="tq">${taking?"¿Para dónde te lo llevas?":"¿Qué quieres hacer?"}</h2>
+      ${taking?`<p class="note" style="text-align:center">${takeName}</p>`
+        :`<button class="tchoice look" id="t_look"><span class="ci">🔎</span><span><b>SOLO BUSCAR</b><small>Ver dónde está y cuánto queda</small></span></button>
+          <div class="label" style="margin:14px 0 6px">Para sacar o devolver material:</div>`}
       <button class="tchoice" id="t_com"><span class="ci">🏢</span><span><b>UNA COMUNIDAD</b><small>Lista para una comunidad</small></span></button>
       <button class="tchoice" id="t_van"><span class="ci">🚐</span><span><b>MI FURGONETA</b>${van?`<small>${esc(van.matricula)}</small>`:""}</span></button>
       <button class="tchoice" id="t_alm"><span class="ci">📦</span><span><b>ALMACÉN / TALLER</b></span></button>
       ${van?'<button class="linkbtn" id="t_van2">Hoy llevo otra furgoneta</button>':""}
+      ${taking?'<button class="linkbtn" id="t_cancel">‹ Cancelar</button>':""}
       ${myLoansHtml()}
       <button class="linkbtn" id="tomap">🏭 Ver el mapa</button>
-      ${S.listaPrev?'<button class="linkbtn" id="t_prev">↩ Me he equivocado, volver a la lista anterior</button>':""}
+      ${S.listaPrev&&!taking?'<button class="linkbtn" id="t_prev">↩ Me he equivocado, volver a la lista anterior</button>':""}
       ${modoBack()}
     </section>`;
     bindModoBack();
+    const lk=$("#t_look"); if(lk) lk.onclick=()=>{ S.mirar=true; S.q=""; go("buscar"); };
+    const cx=$("#t_cancel"); if(cx) cx.onclick=()=>{ const c=S.pending; S.pending=null; S.mirar=true; S.q=""; if(c&&S.products.has(c)) go("ficha",{code:c}); else go("buscar"); };
     const pv=$("#t_prev"); if(pv) pv.onclick=()=>{ S.lista=S.listaPrev; S.listaPrev=null; S.destino=S.lista?S.lista.dest:null; listaSave(); go("ticket"); };
     $("#t_com").onclick=()=>{ S.destStep="com"; S.destNew=false; S.comunidad=""; go("destino"); setTimeout(()=>{ const i=$("#pk_com"); if(i) i.focus(); },50); };
     $("#t_van").onclick=()=>{ if(van) startLista({tipo:"furgoneta",matricula:van.matricula,empresa:van.empresa,comunidad:`Furgoneta ${van.matricula}`}); else { S.destStep="van"; go("destino"); } };
@@ -1018,6 +1027,25 @@ function viewTecHome(){
   const ch=$("#t_change"); if(ch) ch.onclick=()=>{ endLista(); go("buscar"); };
   const tm=$("#tomap"); if(tm) tm.onclick=()=>go("mapa",{mapSel:null});
   bindLoanButtons();
+}
+function viewTecLook(){
+  const q=S.q.trim(), words=qWords(S.q);
+  const bk=isBarText(S.q)?barKey(S.q):null, byBar=bk?S.bars.get(bk):null;
+  const hits=q?[...S.products.values()].filter(p=>p.codigo===byBar||hasWords(p.codigo+" "+p.nombre+" "+(p.descripcion||"")+" "+barsOf(p.codigo).join(" "),words)).sort((a,b)=>a.nombre.localeCompare(b.nombre,"es")):[];
+  app.innerHTML=`<section class="tec">
+    <div class="lookbar">👀 Solo mirando · no se apunta nada</div>
+    <div class="search big"><input id="q" type="search" inputmode="search" placeholder="🔍 Buscar material" value="${esc(S.q)}" autocomplete="off" aria-label="Buscar material"></div>
+    ${q?(hits.length?searchMap(hits)+`<div class="list">${shown(hits).slice(0,40).map(productRow).join("")}</div>`:`<div class="list"><div class="empty">No hay nada con «${esc(S.q)}». Prueba con otra palabra.</div></div>`)
+      :`<p class="note" style="text-align:center">Escribe el nombre del material para ver dónde está y cuánto queda.</p>`}
+    <button class="linkbtn" id="t_lookback">‹ Volver</button>
+    <button class="linkbtn" id="tomap">🏭 Ver el mapa</button>
+  </section>`;
+  const qi=$("#q");
+  qi.addEventListener("input",()=>{ S.q=qi.value; S.qShelf=null; const pos=qi.selectionStart; viewTecLook(); const n=$("#q"); n.focus(); try{n.setSelectionRange(pos,pos)}catch(e){} });
+  qi.addEventListener("keydown",e=>{ if(e.key==="Enter"){ const p=S.products.get(normCode(qi.value))||(isBarText(qi.value)&&prodByBar(qi.value)); if(p){ go("ficha",{code:p.codigo}); } }});
+  if(q) bindSearchMap(hits);
+  $("#t_lookback").onclick=()=>{ S.mirar=false; S.q=""; go("buscar"); };
+  $("#tomap").onclick=()=>go("mapa",{mapSel:null});
 }
 function modoBack(){ return S.modo&&isXavi()?'<button class="linkbtn" id="t_modo">↩ Cambiar cómo entro</button>':""; }
 function bindModoBack(){ const b=$("#t_modo"); if(b) b.onclick=()=>{ S.lista=null; S.destino=null; S.q=""; S.modo=null; S.actAs=null; go("modo"); }; }
@@ -1173,20 +1201,25 @@ function viewTecFicha(p){
   const img=imgFor(p), sh=allOut(p)?LOAN_LOC:locOf(p), niv=nivLabel(p);
   const allLoans=S.loans.filter(l=>l.codigo===p.codigo).sort((a,b)=>a.salida-b.salida);
   const mine=allLoans.filter(l=>S.tecnico&&l.tecnicoId===meId());
-  const off=S.busy;
+  const off=S.busy, mirar=S.mirar&&!S.lista;
+  const actions = !S.canWrite ? `<p class="note">Tienes acceso de solo lectura.</p>`
+    : mirar ? `<div class="tbig"><button class="tbb out" id="t_take" ${p.cantidad<1?"disabled":""}>➖ Me lo llevo</button></div>`
+    : `<div class="tbig">
+      <button class="tbb out" id="t_out" ${off||p.cantidad<1?"disabled":""}>➖ ME LLEVO</button>
+      <button class="tbb in" id="t_in" ${off||(p.prestamo&&!allLoans.length)?"disabled":""}>➕ DEVUELVO</button></div>`;
   app.innerHTML=`<section class="ficha tec">
+    ${mirar?`<div class="lookbar">👀 Solo mirando · no se apunta nada</div>`:""}
     ${S.lista?`<div class="tdest small"><span>Para</span><b>${esc(listaLabel(S.lista.dest))}</b></div>`:""}
     <div class="photo${img?"":" nophoto"}">${img?`<img src="${img}" alt="Foto de ${esc(p.nombre)}" id="f_img">`:esc(initials(p.nombre))}</div>
     <div><h2 style="margin:0">${esc(p.nombre)}</h2><div class="thay">${p.prestamo?"Quedan":"Hay"} <b>${p.cantidad}</b> · ${esc(sh.name)}${niv?", "+esc(niv):""}</div>
       ${p.descripcion?`<p class="note" style="margin:4px 0 0">${esc(p.descripcion)}</p>`:""}</div>
-    ${!S.canWrite?`<p class="note">Tienes acceso de solo lectura.</p>`:`<div class="tbig">
-      <button class="tbb out" id="t_out" ${off||p.cantidad<1?"disabled":""}>➖ ME LLEVO</button>
-      <button class="tbb in" id="t_in" ${off||(p.prestamo&&!allLoans.length)?"disabled":""}>➕ DEVUELVO</button></div>`}
+    ${actions}
     ${p.cantidad<1?`<p class="note" style="text-align:center">No queda ninguno en el almacén.</p>`:""}
     ${whereBlock(p)}
   </section>`;
   const fm=$("#f_map"); if(fm){ markMap(fm,{[locKey(p)]:0},{pin:true,room:fm.dataset.room}); fm.onclick=()=>go("mapa",{mapSel:locKey(p)}); }
   if(!S.canWrite) return;
+  if(mirar){ const tk=$("#t_take"); if(tk) tk.onclick=()=>{ S.pending=p.codigo; S.mirar=false; S.q=""; go("buscar"); }; return; }
   $("#t_out").onclick=()=>p.prestamo?lend(p.codigo):askQty(p,-1);
   $("#t_in").onclick=()=>{ if(!p.prestamo) return askQty(p,1); const l=mine[0]||allLoans[0]; if(l) returnLoan(l); };
 }
@@ -4499,7 +4532,7 @@ function applyData(r){
 function typing(){ const a=document.activeElement; return a&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA"||a.tagName==="SELECT"); }
 /* Each publish changes APP_VERSION. The phone checks for a newer copy of the page and reloads by itself,
    so nobody stays on an old version because of the browser cache. */
-const APP_VERSION="2026-11-30.1";
+const APP_VERSION="2026-11-30.2";
 async function checkUpdate(){
   try{
     const url=location.origin+location.pathname;
