@@ -1282,7 +1282,19 @@ function tgSend_(text) {
 }
 /* Mensajes que llegan al bot (webhook). Solo responde al dueño (el primero que escribe /start). */
 function tgWebhook_(req) {
+  var okOut = function () { return ContentService.createTextOutput('ok').setMimeType(ContentService.MimeType.TEXT); };
   try {
+    /* Telegram reintenta el mismo update si no recibe un 200 limpio; sin esto se repetiría el mensaje.
+       Cada update_id se procesa una sola vez (guardado en TG_LASTUPD, con candado para evitar carreras). */
+    var uid = req.update_id;
+    if (uid !== undefined) {
+      var props = PropertiesService.getScriptProperties(), lock = LockService.getScriptLock(), fresh = false;
+      try { lock.waitLock(8000); } catch (e) { return okOut(); }
+      try {
+        if (Number(uid) > Number(props.getProperty('TG_LASTUPD') || '0')) { props.setProperty('TG_LASTUPD', String(uid)); fresh = true; }
+      } finally { lock.releaseLock(); }
+      if (!fresh) return okOut();
+    }
     var m = req.message || req.edited_message;
     if (m && m.text && m.chat) {
       var chatId = String(m.chat.id), text = String(m.text).trim(), owner = tgChat_();
@@ -1314,7 +1326,7 @@ function tgMaintain_() {
     var props = PropertiesService.getScriptProperties(), url = '';
     try { url = ScriptApp.getService().getUrl() || ''; } catch (e) { url = ''; }
     if (url && props.getProperty('TG_HOOK') !== url) {
-      var r = tgApi_('setWebhook', { url: url });
+      var r = tgApi_('setWebhook', { url: url, allowed_updates: ['message', 'edited_message'], drop_pending_updates: true });
       if (r && r.ok) props.setProperty('TG_HOOK', url);
     }
     var want = props.getProperty('TG_HORA') || '7:40';
