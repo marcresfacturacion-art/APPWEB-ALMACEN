@@ -565,6 +565,7 @@ function doPost(e) {
     baldas11_();
     tecnicos13_();
     nombresFaciles_();
+    borrarViejos1_();
     tgMaintain_();
     var fn = fns[req.fn];
     out = fn ? fn.apply(null, Array.isArray(req.args) ? req.args : []) : { err: 'bad', msg: 'función desconocida' };
@@ -889,6 +890,49 @@ function nombresFaciles_() {
     props.setProperty('NOMBRES_V', NOMBRES_V_);
     dropCache_(false);
   } finally { l.releaseLock(); }
+}
+
+/* ---------- Borrado único de materiales viejos (pedido de Xavi, 2-12-2026) ----------
+ * Xavi reorganizó el almacén físicamente y lo recuenta desde cero. Marcó en el tablero
+ * (fuera de la app) estos materiales para eliminar; aquí se borran UNA sola vez sus filas
+ * de Productos, Niveles, Barras y Familias. No se tocan sus movimientos del historial. */
+var BORRADOS_V_ = '1';
+var BORRADOS_ = [
+  'MAT-001', 'MAT-002', 'MAT-003', 'MAT-004', 'MAT-005', 'MAT-006', 'MAT-007', 'MAT-008', 'MAT-009', 'MAT-010', 'MAT-011', 'MAT-012',
+  'MAT-013', 'MAT-014', 'MAT-015', 'MAT-016', 'MAT-017', 'MAT-018', 'MAT-019', 'MAT-020', 'MAT-022', 'MAT-023', 'MAT-024', 'MAT-030',
+  'MAT-034', 'MAT-038', 'MAT-039', 'MAT-040', 'MAT-041', 'MAT-042', 'MAT-044', 'MAT-045', 'MAT-046', 'MAT-047', 'MAT-048', 'MAT-049',
+  'MAT-050', 'MAT-051', 'MAT-052', 'MAT-056', 'MAT-059', 'MAT-061', 'MAT-062', 'MAT-063', 'MAT-065', 'MAT-066', 'MAT-068', 'MAT-073',
+  'MAT-074', 'MAT-077', 'MAT-078', 'MAT-079', 'MAT-080', 'MAT-081', 'MAT-082', 'MAT-083', 'MAT-084', 'MAT-085', 'MAT-086', 'MAT-087',
+  'MAT-088', 'MAT-089', 'MAT-090', 'MAT-091', 'MAT-092', 'MAT-093', 'MAT-094', 'MAT-095', 'MAT-096', 'MAT-097', 'MAT-098', 'MAT-099',
+  'MAT-100', 'MAT-101', 'MAT-102', 'MAT-105', 'MAT-106', 'MAT-107', 'MAT-108', 'MAT-109', 'MAT-110', 'MAT-112', 'MAT-114', 'MAT-115',
+  'MAT-116', 'MAT-117', 'MAT-118', 'MAT-119', 'MAT-120', 'MAT-123', 'MAT-124', 'MAT-125', 'MAT-126', 'MAT-127', 'MAT-128', 'MAT-129',
+  'MAT-130', 'MAT-136', 'MAT-138', 'MAT-139', 'MAT-140', 'MAT-145', 'MAT-146', 'MAT-147', 'MAT-149', 'MAT-150', 'MAT-153', 'MAT-161',
+  'MAT-162', 'MAT-163', 'MAT-164', 'MAT-165', 'MAT-166', 'MAT-167', 'MAT-168', 'MAT-169', 'MAT-170', 'MAT-171', 'MAT-173', 'MAT-174',
+  'MAT-175', 'MAT-360', 'MAT-361', 'MAT-362', 'MAT-363', 'MAT-364', 'MAT-365', 'MAT-366', 'MAT-367', 'MAT-368', 'MAT-369', 'MAT-370'
+];
+function borrarViejos1_() {
+  var props = PropertiesService.getScriptProperties();
+  if (props.getProperty('BORRADOS_V') === BORRADOS_V_) return;
+  locked_(function () {
+    if (props.getProperty('BORRADOS_V') === BORRADOS_V_) return;
+    var set = {}; BORRADOS_.forEach(function (c) { set[String(c).trim().toUpperCase()] = true; });
+    delRowsByCode_('Productos', 1, set);
+    delRowsByCode_(NIV_SHEET_, 1, set);
+    delRowsByCode_(BAR_SHEET_, 2, set);
+    delRowsByCode_(FAM_SHEET_, 1, set);
+    props.setProperty('BORRADOS_V', BORRADOS_V_);
+  });
+  dropCache_(false);
+}
+function delRowsByCode_(sheetName, codeCol, set) {
+  var sh = sh_(sheetName); if (!sh) return;
+  var n = sh.getLastRow(); if (n < 2) return;
+  var vals = sh.getRange(2, codeCol, n - 1, 1).getValues(), rows = [];
+  for (var i = 0; i < vals.length; i++) {
+    var c = String(vals[i][0] == null ? '' : vals[i][0]).trim().toUpperCase();
+    if (set[c]) rows.push(i + 2);
+  }
+  for (var j = rows.length - 1; j >= 0; j--) sh.deleteRow(rows[j]);
 }
 
 /** Solo la lista de técnicos: es lo primero que necesita la pantalla de entrada. */
