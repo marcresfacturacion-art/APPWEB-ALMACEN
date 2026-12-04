@@ -21,7 +21,7 @@
 :root{
   --bg:#F1F4F9; --surface:#FFFFFF; --surface-2:#EEF2F8; --fg:#0F1115; --muted:#59616E; --line:#D5DDE9;
   --accent:#184595; --accent-fg:#ffffff; --brand:#184595; --brand-fg:#ffffff; --danger:#8B1A1A; --ok:#2D6A4F; color-scheme:light;
-  --sh-azul:#2f5fd0; --sh-rojo:#d2392f; --sh-gris:#8a96a3; --sh-negro:#20262d; --sh-celeste:#3fb0e6; --sh-verde:#2f9e55; --sh-marron:#8a5a2b; --sh-verdeclaro:#a5d6a7; --sh-loan:#7a4fd0; --cb-amarillo:#f2c014; --cb-naranja:#f07a1f; --cb-rosa:#e2559b; --cb-turquesa:#14a89a; --cb-lima:#9ccc2e; --cb-dorado:#c99a1e; --cb-bombas:#cdb38a; --cb-cajas:#f2a27a; --cb-menta:#8fdcc2; --cb-blanco:#ffffff; --cb-lavanda:#c3b1f0; --cb-fitting:#ff8a80; --cb-morado:#6a3fb5; --cb-oliva:#827717; --cb-marino:#0b3d91; --cb-rosapalo:#f8bbd0; --cb-granate:#8e1b45;
+  --sh-azul:#2f5fd0; --sh-rojo:#d2392f; --sh-gris:#8a96a3; --sh-negro:#20262d; --sh-celeste:#3fb0e6; --sh-verde:#2f9e55; --sh-marron:#8a5a2b; --sh-verdeclaro:#a5d6a7; --sh-loan:#7a4fd0; --cb-amarillo:#f2c014; --cb-naranja:#f07a1f; --cb-rosa:#e2559b; --cb-turquesa:#14a89a; --cb-lima:#9ccc2e; --cb-dorado:#c99a1e; --cb-bombas:#cdb38a; --cb-cajas:#f2a27a; --cb-menta:#8fdcc2; --cb-blanco:#ffffff; --cb-lavanda:#c3b1f0; --cb-fitting:#ff8a80; --cb-morado:#6a3fb5; --cb-oliva:#827717; --cb-marino:#0b3d91; --cb-rosapalo:#f8bbd0; --cb-granate:#8e1b45; --cb-frambuesa:#ad1457; --cb-crema:#ffe082; --cb-chocolate:#4e342e; --cb-beige:#cdb38a;
   --f-display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
   --f-body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
   --f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
@@ -578,6 +578,10 @@ const SHELVES = {
   cb_cables:    {name:"Cables",              color:"var(--cb-oliva)",    room:"cb"},
   cb_importante:{name:"Importante",          color:"var(--cb-rosapalo)", room:"cb"},
   cb_e5:        {name:"Azul del cuarto blanco",  color:"var(--cb-turquesa)", room:"cb"},
+  cb_torni:     {name:"Tornillería",         color:"var(--cb-frambuesa)",room:"cb"},
+  cb_mesapeq:   {name:"Mesa pequeña",        color:"var(--cb-crema)",    room:"cb"},
+  cb_nuevo1:    {name:"Estante nuevo",       color:"var(--cb-chocolate)",room:"cb"},
+  cb_nuevo2:    {name:"Estante nuevo 2",     color:"var(--cb-beige)",    room:"cb"},
 };
 const ROOMS = {main:"Almacén principal", cb:"Cuarto blanco"};
 const roomOf = k => (SHELVES[k]&&SHELVES[k].room)||"main";
@@ -1552,35 +1556,47 @@ function shelfSvg(sel){
 
 /* Cuarto blanco, tal como lo dibujó Xavi (editor del mapa, 2026-11-04): puerta abajo a la derecha. */
 function cbSvg(sel){
-  const g=(key,inner,lx,ly,label,o={})=>`<g class="shelf ${sel===key?'on':''}" data-shelf="${key}" role="button" tabindex="0" aria-label="${SHELVES[key].name}">
-    ${inner}<text ${o.rot?`transform="translate(${lx} ${ly}) rotate(-90)"`:`x="${lx}" y="${ly}"`} text-anchor="${o.anchor||"middle"}" dominant-baseline="middle" style="font-size:${o.size||12}px${o.fill?`;fill:${o.fill}`:""}">${label}</text></g>`;
-  const r=(key,x,y,w,h,extra="")=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${SHELVES[key].color}" ${extra}/>`;
+  const on=k=>sel===k?" on":"";
+  const SH=[
+    {k:"cb_bombas",cx:104.5,cy:52,w:18,h:128,rot:90,lbl:"BOMBAS",zona:1,tf:'#fff'},
+    {k:"cb_e1",cx:137.5,cy:183,w:12,h:31,rot:90,lbl:"ELECTROSOLD."},
+    {k:"cb_e2",cx:21.5,cy:125.5,w:40.5,h:24.5,rot:-90,lbl:"LATÓN",tf:'#fff'},
+    {k:"cb_e3",cx:244,cy:51.5,w:20,h:151,rot:90,lbl:"ROSA",tf:'#fff'},
+    {k:"cb_tapiado",cx:330,cy:55.5,w:20,h:32.5,rot:180,lbl:"MAQUINARIA",tf:'#fff'},
+    {k:"cb_e4",cx:330,cy:160.5,w:22,h:35,rot:180,lbl:"PEQUEÑO MAT."},
+    {k:"cb_e5",cx:328.5,cy:195.5,w:31,h:20,rot:90,lbl:"AZUL",tf:'#fff'},
+    {k:"cb_blanca",cx:44,cy:194,w:67,h:16,rot:0,lbl:"ELÉC. DCHA."},
+    {k:"cb_blanco",cx:21,cy:223.5,w:20,h:43,rot:0,lbl:"ELÉC. CEN."},
+    {k:"cb_almblanco",cx:49,cy:253,w:75,h:15,rot:0,lbl:"ELÉC. IZQ."},
+    {k:"cb_pq",cx:116.5,cy:252.5,w:57,h:15,rot:0,lbl:"ELÉC. PEQ."},
+    {k:"cb_el1",cx:97.5,cy:194,w:42.5,h:16,rot:0,lbl:"ELÉC. 1"},
+    {k:"cb_el2",cx:128.5,cy:159,w:38,h:15,rot:-90,lbl:"GALV/INOX",tf:'#fff'},
+    {k:"cb_laton2",cx:22,cy:91.5,w:27.5,h:24.5,rot:-90,lbl:"LATÓN 2",tf:'#fff'},
+    {k:"cb_galv2",cx:129.5,cy:123.5,w:30.5,h:16,rot:-90,lbl:"GALV/INOX 2",tf:'#fff'},
+    {k:"cb_fitting",cx:23,cy:165.5,w:39.5,h:25,rot:-90,lbl:"FITTING",tf:'#fff'},
+    {k:"cb_laton3",cx:23,cy:59.5,w:34,h:28,rot:-90,lbl:"LATÓN 3"},
+    {k:"cb_cables",cx:330,cy:89,w:21,h:31.5,rot:180,lbl:"CABLES",tf:'#fff'},
+    {k:"cb_importante",cx:330.5,cy:125,w:38.5,h:21.5,rot:90,lbl:"IMPORTANTE"},
+    {k:"cb_nuevo1",cx:330,cy:235,w:48.5,h:18,rot:90,lbl:"NUEVO",tf:'#fff'},
+    {k:"cb_nuevo2",cx:292,cy:105,w:57,h:13,rot:0,lbl:"NUEVO 2",tf:'#fff'},
+    {k:"cb_mesapeq",cx:142.5,cy:101.5,w:44,h:14,rot:0,lbl:"MESA PEQ."},
+    {k:"cb_torni",cx:169.5,cy:253.5,w:44,h:14,rot:0,lbl:"TORNILLERÍA",tf:'#fff'},
+  ];
+  const draw=s=>{
+    const S=SHELVES[s.k]||{name:s.k,color:"#ccc"};
+    const name=s.lbl, vertical=s.h>s.w*1.4, long=vertical?s.h:s.w, short=vertical?s.w:s.h;
+    const fs=Math.max(4,Math.min(12,short*0.62,(long-4)/Math.max(1,name.length*0.7))).toFixed(2);
+    const rect=`<rect x="${-s.w/2}" y="${-s.h/2}" width="${s.w}" height="${s.h}" rx="2" fill="${S.color}"${s.zona?' fill-opacity="0.55" stroke="var(--fg)" stroke-width="1" stroke-dasharray="4 3"':''}/>`;
+    const txt=`<text ${vertical?'transform="rotate(-90)" ':''}text-anchor="middle" dominant-baseline="middle" style="font-size:${fs}px${s.tf?';fill:'+s.tf:''}">${name}</text>`;
+    return `<g class="shelf${on(s.k)}" data-shelf="${s.k}" role="button" tabindex="0" aria-label="${esc(S.name)}" transform="translate(${s.cx} ${s.cy}) rotate(${s.rot})">${rect}${txt}</g>`;
+  };
   return `<svg viewBox="0 0 360 300" aria-label="Plano del Cuarto blanco">
     <polygon points="7.5,40.5 341,38.5 341,260 10,262.5" fill="var(--surface-2)" stroke="var(--fg)" stroke-width="2.5" stroke-linejoin="round"/>
     <line x1="221.5" y1="260.8" x2="259.5" y2="260.6" stroke="var(--surface-2)" stroke-width="5"/>
     <path d="M240.5 292 v-20 m-6 6 l6 -6 l6 6" fill="none" stroke="var(--muted)" stroke-width="2"/>
     <text x="268" y="285" text-anchor="start" style="font-size:9px;fill:var(--muted);font-weight:600">PUERTA</text>
-    <rect x="155" y="242.5" width="56" height="17" rx="2" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4 3"/>
-    <text x="183" y="251" text-anchor="middle" dominant-baseline="middle" style="font-size:9px;fill:var(--muted);font-weight:600">MESA</text>
-    ${g("cb_bombas",r("cb_bombas",36.5,41.75,132,29.5,'stroke-dasharray="4 3"'),102.5,56.5,"BOMBAS",{size:11})}
-    ${g("cb_e1",r("cb_e1",318,215.75,21,42.5),314,237,"ELECTROSOLD.",{size:8,anchor:"end"})}
-    ${g("cb_e2",r("cb_e2",9.25,105.25,24.5,40.5),21.5,125.5,"LATÓN",{rot:1,size:11})}
-    ${g("cb_e3",r("cb_e3",168.5,41.5,151,20),244,51.5,"ROSA",{size:11})}
-    ${g("cb_tapiado",r("cb_tapiado",320,39.25,20,32.5),330,55.5,"MAQUINARIA",{rot:1,size:4.34})}
-    ${g("cb_e4",r("cb_e4",319,143,22,35),330,160.5,"PEQUEÑO MAT.",{rot:1,size:4.6})}
-    ${g("cb_e5",r("cb_e5",318.5,180,20,31),328.5,195.5,"AZUL",{rot:1,size:8})}
-    ${g("cb_blanca",r("cb_blanca",10.5,186,67,16),44,194,"ELÉC. DCHA.",{size:8.56})}
-    ${g("cb_blanco",r("cb_blanco",11,202,20,43),21,223.5,"ELÉC. CEN.",{rot:1,size:5.88})}
-    ${g("cb_almblanco",r("cb_almblanco",11.5,245.5,75,15),49,253,"ELÉC. IZQ.",{size:8.25})}
-    ${g("cb_pq",r("cb_pq",88,245,57,15),116.5,252.5,"ELÉC. PEQ.",{size:7.94})}
-    ${g("cb_el1",r("cb_el1",78.5,186.25,44,14.5),100.5,193.5,"ELÉC. 1",{size:7.98})}
-    ${g("cb_el2",r("cb_el2",109,142,14,44),116,164,"GALV/INOX",{rot:1,size:6.7,fill:"#fff"})}
-    ${g("cb_laton2",r("cb_laton2",9.75,77.75,24.5,27.5),22,91.5,"LATÓN 2",{size:4.52})}
-    ${g("cb_galv2",r("cb_galv2",109,104.5,16,36),117,122.5,"GALV/INOX 2",{rot:1,size:4.41,fill:"#fff"})}
-    ${g("cb_fitting",r("cb_fitting",10.5,145.75,25,39.5),23,165.5,"FITTING",{rot:1,size:7.67})}
-    ${g("cb_laton3",r("cb_laton3",9,42.5,28,34),23,59.5,"LATÓN 3",{size:5.25})}
-    ${g("cb_cables",r("cb_cables",319.5,73.25,21,31.5),330,89,"CABLES",{rot:1,size:6.99,fill:"#fff"})}
-    ${g("cb_importante",r("cb_importante",319.75,105.75,21.5,38.5),330.5,125,"IMPORTANTE",{rot:1,size:5.22})}
+    <g transform="translate(148.5 145) rotate(0)"><rect x="-8.75" y="-35.25" width="17.5" height="70.5" rx="2" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4 3"/><text transform="rotate(-90)" text-anchor="middle" dominant-baseline="middle" style="font-size:9px;fill:var(--muted);font-weight:600">MESA</text></g>
+    ${SH.map(draw).join("")}
   </svg>`;
 }
 /* ---------- Altura en el estante (arriba, en medio, abajo) con un dibujo en 3D del estante ---------- */
@@ -4604,7 +4620,7 @@ function applyData(r){
 function typing(){ const a=document.activeElement; return a&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA"||a.tagName==="SELECT"); }
 /* Each publish changes APP_VERSION. The phone checks for a newer copy of the page and reloads by itself,
    so nobody stays on an old version because of the browser cache. */
-const APP_VERSION="2026-11-30.3";
+const APP_VERSION="2026-12-04.1";
 async function checkUpdate(){
   try{
     const url=location.origin+location.pathname;
