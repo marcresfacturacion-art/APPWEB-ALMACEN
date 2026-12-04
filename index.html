@@ -1766,18 +1766,25 @@ function markMap(box, marks, opt={}){
   const NS="http://www.w3.org/2000/svg", mk=(t,a,txt)=>{ const e=document.createElementNS(NS,t); for(const k in a) e.setAttribute(k,a[k]); if(txt!=null) e.textContent=txt; return e; };
   svg.classList.add("dim");
   const keys=Object.keys(marks), first=svg.querySelector(".shelf");
+  let toUser=null; try{ const sm=svg.getScreenCTM(); if(sm) toUser=sm.inverse(); }catch(e){}
   keys.forEach(k=>{
     const g=svg.querySelector(`.shelf[data-shelf="${k}"]`); if(!g) return;
     g.classList.add("hit");
-    let b; try{ b=g.querySelector("rect").getBBox(); const t=g.querySelector("rect").getAttribute("transform"); if(t){ b=g.getBBox(); } }catch(e){ return; }
-    const cx=b.x+b.width/2, cy=b.y+b.height/2;
+    // El estante puede llevar el transform (giro/posición) en el grupo o en el rect; pasando por coordenadas de
+    // pantalla y volviendo a las del plano, el centro sale bien en los dos casos.
+    let b,m; try{ b=g.getBBox(); const gs=g.getScreenCTM(); m=(toUser&&gs)?toUser.multiply(gs):g.getCTM(); }catch(e){ return; }
+    if(!m) return;
+    const P=(x,y)=>{ const pt=svg.createSVGPoint(); pt.x=x; pt.y=y; return pt.matrixTransform(m); };
+    const c=P(b.x+b.width/2, b.y+b.height/2), cx=c.x, cy=c.y;
     if(opt.pin&&opt.room&&DOOR[opt.room]){
       const [dx,dy]=DOOR[opt.room];
       svg.insertBefore(mk("line",{x1:dx,y1:dy,x2:cx,y2:cy,class:"route"}),first);
       svg.appendChild(mk("circle",{cx:dx,cy:dy,r:6,class:"doordot"}));
     }
     if(opt.pin) svg.appendChild(mk("text",{x:cx,y:cy+4,"text-anchor":"middle",class:"pin"},"📍"));
-    if(marks[k]){ const x=Math.min(345,b.x+b.width), y=Math.max(12,b.y); svg.appendChild(mk("circle",{cx:x,cy:y,r:11,class:"cnt"})); svg.appendChild(mk("text",{x,y:y+4.5,"text-anchor":"middle",class:"cntt"},String(marks[k]))); }
+    if(marks[k]){ const cs=[P(b.x,b.y),P(b.x+b.width,b.y),P(b.x+b.width,b.y+b.height),P(b.x,b.y+b.height)];
+      const x=Math.min(345,Math.max(...cs.map(p=>p.x))), y=Math.max(12,Math.min(...cs.map(p=>p.y)));
+      svg.appendChild(mk("circle",{cx:x,cy:y,r:11,class:"cnt"})); svg.appendChild(mk("text",{x,y:y+4.5,"text-anchor":"middle",class:"cntt"},String(marks[k]))); }
   });
 }
 function shown(hits){ return S.qShelf?hits.filter(p=>locKey(p)===S.qShelf):hits; }
@@ -4620,7 +4627,7 @@ function applyData(r){
 function typing(){ const a=document.activeElement; return a&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA"||a.tagName==="SELECT"); }
 /* Each publish changes APP_VERSION. The phone checks for a newer copy of the page and reloads by itself,
    so nobody stays on an old version because of the browser cache. */
-const APP_VERSION="2026-12-04.1";
+const APP_VERSION="2026-12-04.2";
 async function checkUpdate(){
   try{
     const url=location.origin+location.pathname;
