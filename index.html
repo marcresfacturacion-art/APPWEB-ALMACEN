@@ -54,6 +54,20 @@ button,input,select,textarea{font:inherit;color:inherit}
 .chainfin{flex:1;border:0;border-radius:14px;background:var(--ok);color:#fff;font:800 22px var(--f-display),sans-serif;letter-spacing:.03em;padding:16px;box-shadow:0 4px 16px rgba(0,0,0,.4);cursor:pointer}
 .chainrow{display:flex;gap:10px;align-items:stretch}.chainrow .btn{flex:0 0 auto;background:rgba(255,255,255,.95);min-width:0}
 .chainmore{background:rgba(255,255,255,.97);border-radius:14px;padding:12px;box-shadow:0 4px 16px rgba(0,0,0,.4)}.chainmore:empty{display:none}
+.chainconfirm{position:absolute;left:16px;right:16px;top:50%;transform:translateY(-50%);background:#fff;color:var(--fg);border-radius:18px;padding:18px 16px;box-shadow:0 10px 40px rgba(0,0,0,.6);z-index:4;text-align:center;max-width:460px;margin:0 auto}
+.chainconfirm .ccq{font-size:16px;font-weight:700;color:var(--muted)}
+.chainconfirm .ccname{font:800 26px var(--f-display),sans-serif;margin:6px 0 2px}
+.chainconfirm .ccsub{font-size:16px;color:var(--muted);margin-bottom:14px}
+.ccyes{width:100%;border:0;border-radius:14px;background:var(--ok);color:#fff;font:800 24px var(--f-display),sans-serif;padding:16px;cursor:pointer}
+.ccrow{display:flex;gap:10px;margin-top:10px}
+.ccbtn{flex:1;border:2px solid var(--line);border-radius:14px;background:var(--surface-2);color:var(--brand);font:800 20px var(--f-display),sans-serif;padding:14px;cursor:pointer}
+.ccbtn.no{color:var(--muted)}
+.chainkeys{position:absolute;left:16px;right:16px;top:50%;transform:translateY(-50%);background:#fff;color:var(--fg);border-radius:18px;padding:16px;box-shadow:0 10px 40px rgba(0,0,0,.6);z-index:5;max-width:460px;margin:0 auto}
+.chainkeys .ckq{font-weight:700;text-align:center;font-size:18px}
+.ckdisp{font:800 44px var(--f-mono),monospace;text-align:center;background:var(--surface-2);border-radius:12px;padding:8px;margin:10px 0}
+.ckgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ckk{min-height:64px;border:2px solid var(--line);border-radius:12px;background:var(--surface);font:800 30px var(--f-display),sans-serif;color:var(--fg);cursor:pointer}
+.ckk.ok{background:var(--ok);color:#fff;border-color:var(--ok)}.ckk.clr{color:var(--muted)}
 .chainmore .cmq{font-weight:700;font-size:15px;text-align:center;margin-bottom:8px;color:var(--fg)}
 .chainmore .cmrow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .chainmore .cmn{border:2px solid var(--accent);background:#fff;color:var(--accent);border-radius:10px;padding:10px 14px;font:800 17px var(--f-display),sans-serif;cursor:pointer}
@@ -355,6 +369,11 @@ form.edit .check span{flex:1;min-width:0}
 .tli b{font-family:var(--f-display);font-size:22px;color:var(--danger);min-width:42px;text-align:right}.tli.in b{color:var(--ok)}
 .tliq{display:flex;align-items:center;gap:8px}.tliq b{min-width:26px}
 .tlib{width:38px;height:38px;border:2px solid var(--line);background:var(--surface);border-radius:10px;font:800 20px var(--f-display),sans-serif;color:var(--accent);cursor:pointer;display:grid;place-items:center}.tlib.x{color:var(--danger)}
+.tlib.num{width:auto;min-width:50px;padding:0 10px;background:#fff8e1;border-color:var(--accent);color:var(--fg);font-size:22px}
+.donecard{background:var(--surface);border:2px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:12px}
+.donehd{background:var(--surface-2);font:800 16px var(--f-display),sans-serif;padding:10px 14px;border-bottom:1px solid var(--line)}
+.doneit{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);font-weight:600;font-size:16px}.doneit:last-child{border-bottom:0}
+.doneit b{font-family:var(--f-display);font-size:20px;color:var(--danger);min-width:30px;text-align:right}
 .tfin{min-height:76px;border:0;border-radius:18px;background:var(--ok);color:#fff;font-family:var(--f-display);font-weight:700;font-size:28px;letter-spacing:.04em;cursor:pointer;box-shadow:0 4px 0 color-mix(in srgb,var(--ok) 60%,#000)}
 .thay{font-size:18px;color:var(--muted);font-weight:600}.thay b{color:var(--fg)}
 .tbig{display:grid;gap:12px}.tbb{min-height:100px;border:0;border-radius:18px;color:#fff;font-family:var(--f-display);font-weight:700;font-size:32px;letter-spacing:.04em;cursor:pointer}
@@ -470,6 +489,23 @@ form.edit .check span{flex:1;min-width:0}
     <div class="chainmore" id="chainmore" hidden></div>
     <div class="chaintot" id="chaintot">Apunta al primer QR</div>
     <div class="chainrow"><button class="btn" id="chainvar" hidden>➕ Varios de lo último</button><button class="chainfin" id="chainfin">✓ Terminar</button></div>
+  </div>
+  <div class="chainconfirm" id="chainconfirm" hidden aria-live="polite">
+    <div class="ccq">¿Es esto?</div>
+    <div class="ccname" id="ccname"></div>
+    <div class="ccsub" id="ccsub"></div>
+    <button class="ccyes" id="ccyes">✓ Sí, me llevo 1</button>
+    <div class="ccrow"><button class="ccbtn" id="ccvar">➕ Varios</button><button class="ccbtn no" id="ccno">✗ No es</button></div>
+  </div>
+  <div class="chainkeys" id="chainkeys" hidden>
+    <div class="ckq" id="ckq"></div>
+    <div class="ckdisp" id="ckdisp">0</div>
+    <div class="ckgrid">
+      <button class="ckk" data-ck="1">1</button><button class="ckk" data-ck="2">2</button><button class="ckk" data-ck="3">3</button>
+      <button class="ckk" data-ck="4">4</button><button class="ckk" data-ck="5">5</button><button class="ckk" data-ck="6">6</button>
+      <button class="ckk" data-ck="7">7</button><button class="ckk" data-ck="8">8</button><button class="ckk" data-ck="9">9</button>
+      <button class="ckk clr" data-ck="C">C</button><button class="ckk" data-ck="0">0</button><button class="ckk ok" data-ck="OK">✓</button>
+    </div>
   </div>
 </div>
 
@@ -668,7 +704,7 @@ function render(){
   else if(db) db.hidden=true;
   const nl=$("#netlink"); if(nl) nl.hidden=!canRestricted();
 }
-const VIEWS={normas:viewNormas, login:viewLogin, buscar:viewSearch, catitem:viewCatItem, ficha:viewFicha, mapa:viewMap, editar:viewEdit, barra:viewBar, admin:viewAdmin, destino:viewDest, etiquetas:viewLblCart, alta:viewAlta, sacar:viewCart, mover:viewMove, ticket:viewTicket, modo:viewModo, revision:viewRev, demologin:viewDemoLogin};
+const VIEWS={normas:viewNormas, login:viewLogin, buscar:viewSearch, catitem:viewCatItem, ficha:viewFicha, mapa:viewMap, editar:viewEdit, barra:viewBar, admin:viewAdmin, destino:viewDest, etiquetas:viewLblCart, alta:viewAlta, sacar:viewCart, mover:viewMove, ticket:viewTicket, modo:viewModo, revision:viewRev, demologin:viewDemoLogin, doneListas:viewDoneListas};
 
 const LOGIN_MIN=3;
 function techMatches(q){
@@ -976,11 +1012,49 @@ function listaLoad(){
 }
 function startLista(d){
   S.listaPrev=null;
-  S.lista={dest:d, items:[], day:dayKey(), at:Date.now()}; S.destino=d; S.q=""; listaSave();
+  S.lista={dest:d, items:[], day:dayKey(), at:Date.now(), id:"L"+Date.now()+Math.random().toString(36).slice(2,6)}; S.destino=d; S.q=""; listaSave();
   const c=S.pending; S.pending=null;
   if(c&&S.products.has(c)) go("ficha",{code:c}); else go("buscar");
 }
 function endLista(){ S.lista=null; S.listaPrev=null; S.destino=null; S.q=""; listaSave(); }
+/* «Mis últimos listados»: guarda los listados terminados (de hoy y ayer) para poder deshacer cosas concretas luego. */
+const DONE_KEY = () => "almacen_done_"+meId()+(S.modo==="demo"?"_demo":S.modo==="lista"?"_por_"+(S.tecnico?S.tecnico.id:""):"");
+function doneLoad(){ try{ const a=JSON.parse(localStorage.getItem(DONE_KEY())||"[]"); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
+function doneSaveAll(a){ try{ localStorage.setItem(DONE_KEY(),JSON.stringify(a)); }catch(e){} }
+function doneAdd(L){
+  if(!L||!L.items||!L.items.length||isDemo()) return;
+  const yest=new Date(Date.now()-864e5).toLocaleDateString("es-ES"), keep=[dayKey(),yest];
+  let a=doneLoad().filter(x=>x.id!==L.id);
+  a.unshift({id:L.id, dest:L.dest, items:L.items.map(it=>({code:it.code,nombre:it.nombre,delta:it.delta,loan:!!it.loan})), day:L.day||dayKey(), at:L.at||Date.now(), fin:Date.now()});
+  a=a.filter(x=>keep.includes(x.day)).slice(0,12);
+  doneSaveAll(a);
+}
+/* Teclado numérico para escribir una cantidad de golpe (p. ej. «6»). */
+function numPad(opt){
+  const el=sheetEl(); let val="";
+  const now=(opt.start!=null&&opt.start>0)?("Ahora: "+opt.start):"";
+  const show=()=>{ const d=el.querySelector("#np_disp"); if(d) d.textContent=val||"0"; };
+  el.innerHTML=`<div class="qcard"><div class="qtitle">${esc(opt.title||"¿Cuántos?")}</div><div class="note">${esc(opt.sub||"")}${opt.sub&&now?" · ":""}${now}</div>
+    <div class="ckdisp" id="np_disp">0</div>
+    <div class="ckgrid">${["1","2","3","4","5","6","7","8","9","C","0","OK"].map(k=>`<button class="ckk${k==="OK"?" ok":k==="C"?" clr":""}" data-np="${k}">${k==="OK"?"✓":k}</button>`).join("")}</div>
+    <button class="btn block" id="np_cancel">Cancelar</button></div>`;
+  el.hidden=false;
+  el.querySelectorAll("[data-np]").forEach(b=>b.onclick=()=>{ const k=b.dataset.np;
+    if(k==="C"){ val=""; show(); return; }
+    if(k==="OK"){ if(val===""){ closeSheet(); return; } closeSheet(); opt.cb(Math.floor(Number(val)||0)); return; }
+    if(val.length<4) val+=k; show(); });
+  el.querySelector("#np_cancel").onclick=closeSheet;
+  el.onclick=e=>{ if(e.target===el) closeSheet(); };
+}
+/* Fija la cantidad exacta de un material ya escaneado en la lista (sube o baja lo que haga falta). */
+async function setListQty(code,n){
+  const p=S.products.get(code); if(!p||!S.lista) return;
+  const it=S.lista.items.find(x=>x.code===code&&!x.loan); if(!it) return;
+  const cur=-it.delta; n=Math.max(0,Math.floor(n||0));
+  if(n===cur) return;
+  const d=cur-n;   // d>0 devuelve (sube stock); d<0 se lleva más
+  if(await move(code,d,true)){ listaAdd(p,d); viewTecHome(); }
+}
 function listaAdd(p,delta,loan){
   if(!S.lista||!isTec()||!p||!delta) return;
   const it=S.lista.items.find(x=>x.code===p.codigo&&!!x.loan===!!loan);
@@ -1013,10 +1087,12 @@ function viewTecHome(){
       ${taking?'<button class="linkbtn" id="t_cancel">‹ Cancelar</button>':""}
       ${myLoansHtml()}
       <button class="linkbtn" id="tomap">🏭 Ver el mapa</button>
+      ${doneLoad().length&&!taking?'<button class="linkbtn" id="t_done">🧾 Mis últimos listados</button>':""}
       ${S.listaPrev&&!taking?'<button class="linkbtn" id="t_prev">↩ Me he equivocado, volver a la lista anterior</button>':""}
       ${modoBack()}
     </section>`;
     bindModoBack();
+    const dn=$("#t_done"); if(dn) dn.onclick=()=>go("doneListas");
     const lk=$("#t_look"); if(lk) lk.onclick=()=>{ S.mirar=true; S.q=""; go("buscar"); };
     const cx=$("#t_cancel"); if(cx) cx.onclick=()=>{ const c=S.pending; S.pending=null; S.mirar=true; S.q=""; if(c&&S.products.has(c)) go("ficha",{code:c}); else go("buscar"); };
     const pv=$("#t_prev"); if(pv) pv.onclick=()=>{ S.lista=S.listaPrev; S.listaPrev=null; S.destino=S.lista?S.lista.dest:null; listaSave(); go("ticket"); };
@@ -1036,7 +1112,7 @@ function viewTecHome(){
     ${q?"":'<button class="giant" id="scan"><span class="gt">⚡ Escaneo rápido</span><small>Apunta a cada QR y se suma solo</small></button>'}
     <div class="search big"><input id="q" type="search" inputmode="search" placeholder="🔍 Buscar por nombre" value="${esc(S.q)}" autocomplete="off" aria-label="Buscar por nombre"></div>
     ${q?(hits.length?searchMap(hits)+`<div class="list">${shown(hits).slice(0,40).map(productRow).join("")}</div>`:`<div class="list"><div class="empty">No hay nada con «${esc(S.q)}». Prueba con otra palabra.</div></div>`)
-      :`${L.items.length?`<div class="tlist">${L.items.map(it=>`<div class="tli${it.delta>0?" in":""}"><span>${esc(it.nombre)}${it.loan?" 🔁":""}</span>${it.loan||it.delta>0?`<b>${it.delta>0?"+"+it.delta:-it.delta}</b>`:`<span class="tliq"><button class="tlib" data-dec="${esc(it.code)}" aria-label="Uno menos">−</button><b>${-it.delta}</b><button class="tlib x" data-del="${esc(it.code)}" aria-label="Quitar">✕</button></span>`}</div>`).join("")}</div>
+      :`${L.items.length?`<div class="tlist">${L.items.map(it=>`<div class="tli${it.delta>0?" in":""}"><span>${esc(it.nombre)}${it.loan?" 🔁":""}</span>${it.loan||it.delta>0?`<b>${it.delta>0?"+"+it.delta:-it.delta}</b>`:`<span class="tliq"><button class="tlib" data-dec="${esc(it.code)}" aria-label="Uno menos">−</button><button class="tlib num" data-qty="${esc(it.code)}" aria-label="Cambiar cantidad">${-it.delta}</button><button class="tlib" data-inc="${esc(it.code)}" aria-label="Uno más">+</button><button class="tlib x" data-del="${esc(it.code)}" aria-label="Quitar">✕</button></span>`}</div>`).join("")}</div>
         <button class="tfin" id="t_fin">🧾 FINALIZAR LISTA</button>`
         :`<p class="note" style="text-align:center">Todavía no hay nada. Toca «Escaneo rápido» y apunta al primer QR.</p><button class="linkbtn" id="t_change">Me he equivocado de sitio</button>`}
       ${myLoansHtml()}
@@ -1050,6 +1126,8 @@ function viewTecHome(){
   const sc=$("#scan"); if(sc) sc.onclick=openChain;
   app.querySelectorAll("[data-dec]").forEach(b=>b.onclick=async()=>{ const code=b.dataset.dec, p=S.products.get(code); if(!p) return; if(await move(code,1,true)){ listaAdd(p,1); viewTecHome(); } });
   app.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{ const code=b.dataset.del, p=S.products.get(code), it=S.lista&&S.lista.items.find(x=>x.code===code&&!x.loan); if(!p||!it) return; const n=-it.delta; if(await move(code,n,true)){ listaAdd(p,n); viewTecHome(); } });
+  app.querySelectorAll("[data-inc]").forEach(b=>b.onclick=async()=>{ const code=b.dataset.inc, p=S.products.get(code); if(!p) return; if(await move(code,-1,true)){ listaAdd(p,-1); viewTecHome(); } });
+  app.querySelectorAll("[data-qty]").forEach(b=>b.onclick=()=>{ const code=b.dataset.qty, p=S.products.get(code), it=S.lista&&S.lista.items.find(x=>x.code===code&&!x.loan); if(!p||!it) return; numPad({title:"¿Cuántas te llevas?",sub:p.nombre,start:-it.delta,cb:n=>setListQty(code,n)}); });
   const fin=$("#t_fin"); if(fin) fin.onclick=()=>go("ticket");
   const ch=$("#t_change"); if(ch) ch.onclick=()=>{ endLista(); go("buscar"); };
   const tm=$("#tomap"); if(tm) tm.onclick=()=>go("mapa",{mapSel:null});
@@ -1073,6 +1151,43 @@ function viewTecLook(){
   if(q) bindSearchMap(hits);
   $("#t_lookback").onclick=()=>{ S.mirar=false; S.q=""; go("buscar"); };
   $("#tomap").onclick=()=>go("mapa",{mapSel:null});
+}
+function doneFmtTime(ts){ try{ return new Date(ts).toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"}); }catch(e){ return ""; } }
+/* «Mis últimos listados»: ver los listados terminados y deshacer SOLO lo que sobra (material por material). */
+function viewDoneListas(){
+  if(!isTec()){ go("buscar"); return; }
+  const a=doneLoad(), yest=new Date(Date.now()-864e5).toLocaleDateString("es-ES");
+  app.innerHTML=`<section class="tec">
+    <div class="tdest"><span>Quita solo lo que sobre</span><b>Mis últimos listados</b></div>
+    ${a.length? a.map((L,i)=>{
+      const whenDay=L.day===dayKey()?"hoy":(L.day===yest?"ayer":L.day);
+      return `<div class="donecard"><div class="donehd">${esc(listaLabel(L.dest))} · ${whenDay} ${doneFmtTime(L.fin||L.at)}</div>
+        ${L.items.map(it=>{
+          const taken=it.delta<0&&!it.loan;
+          return `<div class="doneit"><span>${esc(it.nombre)}${it.loan?" 🔁":""}</span>${taken
+            ?`<span class="tliq"><b>${-it.delta}</b><button class="tlib" data-dundo="${i}:${esc(it.code)}" aria-label="Uno menos">−</button><button class="tlib x" data-dall="${i}:${esc(it.code)}" aria-label="Quitar todo">✕</button></span>`
+            :`<b>${it.delta>0?"+"+it.delta:-it.delta}</b>`}</div>`;
+        }).join("")}</div>`;
+    }).join("") : '<p class="note" style="text-align:center">Todavía no hay listados terminados.</p>'}
+    <button class="linkbtn" id="dl_back">‹ Volver</button>
+  </section>`;
+  $("#dl_back").onclick=()=>go("buscar");
+  const parse=s=>({i:+s.slice(0,s.indexOf(":")), code:s.slice(s.indexOf(":")+1)});
+  app.querySelectorAll("[data-dundo]").forEach(b=>b.onclick=()=>{ const {i,code}=parse(b.dataset.dundo); doneUndo(i,code,false); });
+  app.querySelectorAll("[data-dall]").forEach(b=>b.onclick=()=>{ const {i,code}=parse(b.dataset.dall); doneUndo(i,code,true); });
+}
+async function doneUndo(i,code,all){
+  const a=doneLoad(), L=a[i]; if(!L) return;
+  const it=L.items.find(x=>x.code===code&&!x.loan&&x.delta<0); if(!it) return;
+  const p=S.products.get(code); if(!p){ toast("Ese producto ya no existe."); return; }
+  const cur=-it.delta, back=all?cur:1;
+  if(await move(code,back,true)){
+    it.delta+=back; if(it.delta>=0) L.items=L.items.filter(x=>x!==it);
+    if(!L.items.length) a.splice(i,1);
+    doneSaveAll(a);
+    toast("Devuelto al almacén. Hay "+(S.products.get(code)||p).cantidad+".");
+    viewDoneListas();
+  }
 }
 function modoBack(){ return S.modo&&isXavi()?'<button class="linkbtn" id="t_modo">↩ Cambiar cómo entro</button>':""; }
 function bindModoBack(){ const b=$("#t_modo"); if(b) b.onclick=()=>{ S.lista=null; S.destino=null; S.q=""; S.modo=null; S.actAs=null; go("modo"); }; }
@@ -1266,8 +1381,8 @@ function viewTicket(){
     <div class="tyn"><button class="y" id="tk_yes">SÍ</button><button class="n" id="tk_no">NO, YA ESTÁ</button></div>
     <button class="linkbtn" id="tk_back">‹ Seguir con esta lista</button>
   </section>`;
-  $("#tk_yes").onclick=()=>{ S.listaPrev=S.lista; S.lista=null; S.destino=null; S.q=""; listaSave(); S.destStep="q1"; go("buscar"); };
-  $("#tk_no").onclick=()=>{ endLista(); go("buscar"); toast("Lista terminada. ¡Buen trabajo!"); };
+  $("#tk_yes").onclick=()=>{ doneAdd(S.lista); S.listaPrev=S.lista; S.lista=null; S.destino=null; S.q=""; listaSave(); S.destStep="q1"; go("buscar"); };
+  $("#tk_no").onclick=()=>{ doneAdd(S.lista); endLista(); go("buscar"); toast("Lista terminada. ¡Buen trabajo!"); };
   $("#tk_back").onclick=()=>go("buscar");
 }
 
@@ -4459,13 +4574,36 @@ async function chainAdd(p,qty){
   else chainFlash(true,"✗",p.nombre,"No se pudo apuntar, inténtalo otra vez");
 }
 function chainScan(found,fmt){
+  if(SCAN.chainPause) return;   // esperando a que confirme el escaneo anterior
   const {code}=resolveScan(found,fmt), p=code&&S.products.get(code), now=performance.now();
   if(!p){ if(navigator.vibrate) navigator.vibrate([40,40,40]); SCAN.chainLast=null; chainFlash(true,"✗","No es un producto","Apunta al QR de una etiqueta del almacén"); return; }
   if(SCAN.chainLast&&SCAN.chainLast.code===p.codigo&&now-SCAN.chainLast.at<CHAIN_COOL){ SCAN.chainLast.at=now; return; }
   SCAN.chainLast={code:p.codigo,at:now}; chainTot();
   if(p.prestamo){ if(navigator.vibrate) navigator.vibrate([40,40]); chainFlash(true,"🔁",p.nombre,"Es de préstamo: ábrelo aparte para «Llevar»"); return; }
   if(p.cantidad<1){ if(navigator.vibrate) navigator.vibrate([40,40]); chainFlash(true,"✗",p.nombre,"No queda ninguno en el almacén"); return; }
-  chainAdd(p,1);
+  chainConfirmShow(p);   // pregunta antes de apuntar
+}
+function chainConfirmHide(){ SCAN.chainPause=false; const c=$("#chainconfirm"); if(c) c.hidden=true; const k=$("#chainkeys"); if(k) k.hidden=true; if(SCAN.chainLast) SCAN.chainLast.at=performance.now(); }
+function chainConfirmShow(p){
+  SCAN.chainPause=true;
+  const c=$("#chainconfirm"); if(!c){ SCAN.chainPause=false; chainAdd(p,1); return; }
+  const k=$("#chainkeys"); if(k) k.hidden=true;
+  $("#ccname").textContent=p.nombre; $("#ccsub").textContent="Quedan "+p.cantidad+" en el almacén";
+  c.hidden=false; if(navigator.vibrate) navigator.vibrate(40);
+  $("#ccyes").onclick=()=>{ chainConfirmHide(); chainAdd(p,1); };
+  $("#ccno").onclick=()=>{ chainConfirmHide(); };
+  $("#ccvar").onclick=()=>chainKeysShow(p);
+}
+function chainKeysShow(p){
+  const c=$("#chainconfirm"); if(c) c.hidden=true;
+  const k=$("#chainkeys"); if(!k){ chainConfirmHide(); chainAdd(p,1); return; }
+  let val=""; const disp=()=>{ const d=$("#ckdisp"); if(d) d.textContent=val||"0"; };
+  const q=$("#ckq"); if(q) q.textContent="¿Cuántas de "+p.nombre.split(" ")[0].toLowerCase()+"?";
+  disp(); k.hidden=false;
+  k.querySelectorAll("[data-ck]").forEach(b=>b.onclick=()=>{ const key=b.dataset.ck;
+    if(key==="C"){ val=""; disp(); return; }
+    if(key==="OK"){ const n=Math.floor(Number(val)||0); chainConfirmHide(); if(n>0) chainAdd(p,n); return; }
+    if(val.length<4) val+=key; disp(); });
 }
 function chainMoreClose(){ const b=$("#chainmore"); if(b){ b.innerHTML=""; b.hidden=true; } }
 function chainMoreBox(){ const b=$("#chainmore"); if(!b) return; const p=SCAN.chainLast&&S.products.get(SCAN.chainLast.code);
@@ -4475,7 +4613,7 @@ function chainMoreBox(){ const b=$("#chainmore"); if(!b) return; const p=SCAN.ch
   b.querySelectorAll("[data-cm]").forEach(x=>x.onclick=()=>{ const q=S.products.get(SCAN.chainLast.code); chainMoreClose(); if(q) chainAdd(q,+x.dataset.cm); });
   $("#cm_x").onclick=chainMoreClose;
 }
-function openChain(){ if(!S.lista||!isTec()) return; S.scanFor="chain"; SCAN.chainLast=null; openScanner(); }
+function openChain(){ if(!S.lista||!isTec()) return; S.scanFor="chain"; SCAN.chainLast=null; SCAN.chainPause=false; openScanner(); }
 function closeScanner(){
   resetPick();
   watchMotion(false);
@@ -4484,6 +4622,7 @@ function closeScanner(){
   const v=$("#scanvideo"); if(v) v.srcObject=null;
   clearTimeout(chainFlash._t); const cb=$("#chainbar"), cf=$("#chainflash"), cm=$("#chainmore"), sb=$("#scanner .scanbar"), sf=$(".scanframe");
   if(cb) cb.hidden=true; if(cf) cf.hidden=true; if(cm){ cm.innerHTML=""; cm.hidden=true; } if(sb) sb.hidden=false; if(sf) sf.classList.remove("chain");
+  SCAN.chainPause=false; const cc=$("#chainconfirm"), ck=$("#chainkeys"); if(cc) cc.hidden=true; if(ck) ck.hidden=true;
   $("#scanner").hidden=true;
 }
 async function openScanner(){
@@ -4627,7 +4766,7 @@ function applyData(r){
 function typing(){ const a=document.activeElement; return a&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA"||a.tagName==="SELECT"); }
 /* Each publish changes APP_VERSION. The phone checks for a newer copy of the page and reloads by itself,
    so nobody stays on an old version because of the browser cache. */
-const APP_VERSION="2026-12-04.2";
+const APP_VERSION="2026-12-15.1";
 async function checkUpdate(){
   try{
     const url=location.origin+location.pathname;
