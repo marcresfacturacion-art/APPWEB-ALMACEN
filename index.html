@@ -4237,24 +4237,28 @@ function viewQR(){
   const alta=new Map([...S.products.keys()].map((c,i)=>[c,i]));
   const shelfN=k=>all.filter(p=>locKey(p)===k&&(!only||!barsOf(p.codigo).length)).length;
   if(S.qrShelf&&!SHELVES[S.qrShelf]&&S.qrShelf!=="none") S.qrShelf="";
-  let list=(only?noBar:all).filter(p=>(!S.qrShelf||locKey(p)===S.qrShelf)&&(!words.length||hasWords(p.codigo+" "+p.nombre+" "+(p.descripcion||""),words)));
+  let scope=(only?noBar:all).filter(p=>(!S.qrShelf||locKey(p)===S.qrShelf));   // el lote a imprimir NO depende de la búsqueda
   const so=qrSortGet(), price=p=>{ const r=catByCode(p.codigo); return r&&S.cat.admin&&r.length>=6&&r[5]!==""&&!isNaN(Number(r[5]))?Number(r[5]):null; };
-  if(so.k==="pre"){ if(!(S.cat&&S.cat.admin)) ensureCat(); const w=list.filter(p=>price(p)!==null).sort((a,b)=>price(b)-price(a)); if(so.inv) w.reverse(); list=w.concat(list.filter(p=>price(p)===null)); }
-  else { list.sort(QR_SORT[so.k].f(alta)); if(so.inv) list.reverse(); }
+  if(so.k==="pre"){ if(!(S.cat&&S.cat.admin)) ensureCat(); const w=scope.filter(p=>price(p)!==null).sort((a,b)=>price(b)-price(a)); if(so.inv) w.reverse(); scope=w.concat(scope.filter(p=>price(p)===null)); }
+  else { scope.sort(QR_SORT[so.k].f(alta)); if(so.inv) scope.reverse(); }
+  const list=scope.filter(p=>!words.length||hasWords(p.codigo+" "+p.nombre+" "+(p.descripcion||""),words));   // la búsqueda solo filtra lo que se ve
+  const genOn=!only&&!S.qrShelf;
+  const printN=scope.filter(p=>!S.qrSkip.has(p.codigo)).length+((genOn&&!S.qrSkip.has("ALMACÉN"))?1:0);
   box.innerHTML = `
     <div class="links" role="group" aria-label="Qué etiquetas ver"><button class="btn${only?"":" primary"}" id="q_f_all">Todos (${all.length})</button><button class="btn${only?" primary":""}" id="q_f_nobar">Sin código de barras (${noBar.length})</button></div>
     <label class="field"><span class="label">Estante</span><select id="q_shelf"><option value="">Todos los estantes</option>${["main","cb"].map(r=>`<optgroup label="${esc(ROOMS[r])}">${shelvesIn(r).map(([k,v])=>`<option value="${k}" ${S.qrShelf===k?"selected":""}>${esc(v.name)} (${shelfN(k)})</option>`).join("")}</optgroup>`).join("")}<option value="none" ${S.qrShelf==="none"?"selected":""}>Sin ubicación (${shelfN("none")})</option></select></label>
-    ${S.qrShelf?`<p class="note">Solo las etiquetas de <b>${esc(locName(S.qrShelf))}</b>: ${list.length}. «Imprimir las marcadas» imprime solo estas.</p>`:""}
+    ${S.qrShelf?`<p class="note">Estante <b>${esc(locName(S.qrShelf))}</b>: ${scope.length} etiqueta${scope.length===1?"":"s"}.</p>`:""}
     <div class="search"><input id="q_q" type="search" placeholder="Buscar producto por nombre o código" value="${esc(S.qrQ||"")}" autocomplete="off" aria-label="Buscar etiqueta"></div>
-    ${words.length?`<p class="note">${list.length} producto${list.length===1?"":"s"} con «${esc(S.qrQ)}». «Imprimir las marcadas» imprime solo estos.</p>`:""}
+    ${words.length?`<p class="note">${list.length} resultado${list.length===1?"":"s"} con «${esc(S.qrQ)}». Buscar solo sirve para encontrarlas y marcarlas o quitarlas; <b>no borra el resto de la lista</b>.</p>`:""}
     ${only?`<p class="note">Estos productos no tienen código de barras guardado en la app: necesitan su etiqueta QR.</p><button class="btn block" id="q_list">📄 Imprimir el listado (${noBar.length})</button>`:""}
     <p class="note">Imprime estas etiquetas y pégalas en cada producto. Al escanearlas con la cámara del móvil se abre directamente su ficha. El QR general abre el buscador; ponlo en la entrada del almacén.</p>
     ${base?"":'<p class="note" style="color:var(--danger)">Falta configurar la dirección de la app para generar los QR.</p>'}
     <div class="qrprint">
+      <p class="note" id="q_mk"><b>${printN}</b> etiqueta${printN===1?"":"s"} marcada${printN===1?"":"s"} para imprimir${S.qrShelf||only?" (en este filtro)":""}.</p>
       <label class="field"><span class="label">Tamaño de la etiqueta</span><select id="q_cm">${[3,4,5].map(n=>`<option value="${n}" ${S.qrCm===n?"selected":""}>${n} × ${n} cm</option>`).join("")}</select></label>
-      <button class="btn primary block" id="q_print">🖨️ Imprimir las marcadas</button>
+      <button class="btn primary block" id="q_print">🖨️ Imprimir las ${printN} marcadas</button>
       <div class="links"><button class="btn" id="q_all">Marcar todas</button><button class="btn" id="q_none">Ninguna</button></div>
-      <p class="note">Al imprimir, elige papel A4 y escala <b>100 %</b> (o «Tamaño real»), sin «Ajustar a la página», para que salgan del tamaño exacto. Salen 4 por fila con una línea para recortar.</p>
+      <p class="note">Buscar arriba solo sirve para encontrar una etiqueta y marcarla o quitarla: <b>no borra el resto</b>. Al imprimir, elige papel A4 y escala <b>100 %</b> (o «Tamaño real»), sin «Ajustar a la página». Salen 4 por fila con una línea para recortar.</p>
     </div>
     <div class="qrsort"><span class="note">${list.length} etiqueta${list.length===1?"":"s"}</span><div class="sortwrap"><button class="btn primary sortbtn" id="q_sort" aria-haspopup="true" aria-expanded="false" aria-label="Ordenar: ${QR_SORT[so.k].t}, ${QR_SORT[so.k].d[so.inv?1:0]}">↕ ${QR_SORT[so.k].t} · ${QR_SORT[so.k].d[so.inv?1:0]}</button>
       <div class="sortmenu" id="q_sm" hidden>${Object.keys(QR_SORT).map(k=>`<button data-sort="${k}" class="${k===so.k?"sel":""}"><span>${QR_SORT[k].t}</span><small>${QR_SORT[k].d[k===so.k&&so.inv?1:0]}</small></button>`).join("")}</div></div></div>
@@ -4276,12 +4280,13 @@ function viewQR(){
   if(!only&&!words.length&&!S.qrShelf) add("QR general · Buscador","ALMACÉN",base,"qr-general.png");
   list.forEach(p=>add(p.nombre,p.codigo,base+"?p="+encodeURIComponent(p.codigo),"qr-"+p.codigo+".png",p));
   const boxes=()=>[...qg.querySelectorAll("[data-pick]")];
-  boxes().forEach(b=>b.onchange=()=>{ const c=items[b.dataset.pick].code; if(b.checked) S.qrSkip.delete(c); else S.qrSkip.add(c); });
+  const updN=()=>{ const n=scope.filter(p=>!S.qrSkip.has(p.codigo)).length+((genOn&&!S.qrSkip.has("ALMACÉN"))?1:0); const pb=$("#q_print"); if(pb) pb.textContent="🖨️ Imprimir las "+n+" marcadas"; const mk=$("#q_mk"); if(mk) mk.innerHTML="<b>"+n+"</b> etiqueta"+(n===1?"":"s")+" marcada"+(n===1?"":"s")+" para imprimir"+((S.qrShelf||only)?" (en este filtro)":"")+"."; };
+  boxes().forEach(b=>b.onchange=()=>{ const c=items[b.dataset.pick].code; if(b.checked) S.qrSkip.delete(c); else S.qrSkip.add(c); updN(); });
   $("#q_shelf").onchange=e=>{ S.qrShelf=e.target.value; viewQR(); };
-  $("#q_all").onclick=()=>{ S.qrSkip.clear(); boxes().forEach(b=>b.checked=true); };
-  $("#q_none").onclick=()=>{ items.forEach(i=>S.qrSkip.add(i.code)); boxes().forEach(b=>b.checked=false); };
+  $("#q_all").onclick=()=>{ scope.forEach(p=>S.qrSkip.delete(p.codigo)); if(genOn) S.qrSkip.delete("ALMACÉN"); boxes().forEach(b=>b.checked=true); updN(); };
+  $("#q_none").onclick=()=>{ scope.forEach(p=>S.qrSkip.add(p.codigo)); if(genOn) S.qrSkip.add("ALMACÉN"); boxes().forEach(b=>b.checked=false); updN(); };
   $("#q_cm").onchange=e=>{ S.qrCm=Number(e.target.value); };
-  $("#q_print").onclick=()=>printLabels(items.filter(i=>!S.qrSkip.has(i.code)),S.qrCm);
+  $("#q_print").onclick=()=>{ const pit=[]; if(genOn&&!S.qrSkip.has("ALMACÉN")) pit.push({title:"QR general · Buscador",code:"ALMACÉN",text:base}); scope.forEach(p=>{ if(!S.qrSkip.has(p.codigo)) pit.push({title:p.nombre,code:p.codigo,text:base+"?p="+encodeURIComponent(p.codigo)}); }); printLabels(pit,S.qrCm); };
   const qq=$("#q_q"); let qt;
   qq.addEventListener("input",()=>{ clearTimeout(qt); qt=setTimeout(()=>{ S.qrQ=qq.value; const pos=qq.selectionStart; viewQR(); const n=$("#q_q"); n.focus(); try{n.setSelectionRange(pos,pos)}catch(e){} },250); });
   const sb=$("#q_sort"), sm=$("#q_sm");
@@ -4824,7 +4829,7 @@ function applyData(r){
 function typing(){ const a=document.activeElement; return a&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA"||a.tagName==="SELECT"); }
 /* Each publish changes APP_VERSION. The phone checks for a newer copy of the page and reloads by itself,
    so nobody stays on an old version because of the browser cache. */
-const APP_VERSION="2026-12-17.2";
+const APP_VERSION="2026-12-17.3";
 async function checkUpdate(){
   try{
     const url=location.origin+location.pathname;
