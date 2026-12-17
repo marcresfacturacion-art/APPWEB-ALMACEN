@@ -347,6 +347,24 @@ form.edit .check span{flex:1;min-width:0}
 .famgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.famtile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;min-height:64px;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer;font-size:14px}.famtile span{font-size:20px;line-height:1}.famtile small{color:var(--muted);font-size:12px;line-height:1.2}.famtile[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--accent-fg)}.famtile[aria-pressed="true"] small{color:var(--accent-fg)}
 .posgrid{display:grid;grid-template-columns:1fr;gap:8px}.posgrid.three{grid-template-columns:1fr 1fr 1fr}.posgrid .btn{min-height:56px;font-size:16px;padding:0 6px}.posgrid .btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg)}
 .shtile.sel{border-color:var(--fg);box-shadow:0 0 0 3px var(--accent)}
+.acard{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:13px 13px 15px;margin-bottom:12px}
+.acard-h{display:flex;align-items:center;gap:9px;font-size:16px;font-weight:800;margin-bottom:11px}
+.acard-n{width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--accent-fg);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;flex:none}
+.aqe{display:flex;gap:12px;align-items:center}
+.athumb{width:60px;height:60px;border-radius:12px;object-fit:cover;background:var(--surface-2);display:flex;align-items:center;justify-content:center;font-size:28px;flex:none}
+.aname{font-size:18px;font-weight:800;line-height:1.2}
+.aminitem .label{margin-top:4px}
+.rctoggle{display:flex;align-items:center;gap:9px;font-size:14px;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:10px;cursor:pointer}
+.rctoggle input{width:22px;height:22px;flex:none}
+.rcblind{background:var(--surface-2);border:1px dashed var(--line);border-radius:10px;padding:9px 11px;font-size:13px;color:var(--muted);text-align:center;margin:10px 0 2px}
+.rclink{background:none;border:none;color:var(--accent);font-weight:700;font-size:13px;cursor:pointer;text-decoration:underline;padding:0}
+.rcsum{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:11px 13px;font-weight:700;color:var(--fg);margin-bottom:12px}
+.rcsum.good{background:#eef6f0;border-color:#bfe0ca;color:var(--ok)}
+.rcdrow{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.rcdrow .txt{flex:1;min-width:0}
+.rcpill{border-radius:9px;padding:6px 9px;font-size:13px;font-weight:800;white-space:nowrap}
+.rcpill.app{background:var(--surface-2);color:var(--muted)}
+.rcpill.hay{background:#fdecec;color:var(--danger)}
 .photo.nophoto{aspect-ratio:auto;height:120px;font-size:40px}
 .bcbox{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center;display:flex;flex-direction:column;gap:2px}.bcbox b{font-family:var(--f-mono);font-size:24px;letter-spacing:.08em}
 .choice{display:flex;align-items:center;gap:14px;width:100%;min-height:84px;padding:0 18px;border-radius:16px;border:2px solid var(--line);background:var(--surface);color:var(--fg);font-family:var(--f-display);font-weight:700;font-size:21px;text-align:left;cursor:pointer}
@@ -642,7 +660,7 @@ const TIPOS = {salida:"Sacado", entrada:"Añadido", prestamo:"Préstamo", devolu
 const S = { view:"login", lista:null, listaPrev:null, modo:null, rev:null, actAs:null, code:null, q:"", products:new Map(), loaded:false, canWrite:true,
   db:null, user:null, assets:null, downloads:null, uid:null, moves:[], unMoves:null, mapSel:null, editCode:null, amount:1, busy:false, openGroups:new Set(),
   techs:[], techsLoaded:false, tecnico:null, pending:null, mirar:false, adminOk:false, adminDoc:undefined, adminTab:"hist", hist:[], unHist:null,
-  hf:{tec:"", tipo:"", q:""}, pinFor:null, pinShow:null, normasFor:null, normasBack:null, pinVal:"", pinMsg:"", pinBusy:false, pinEdit:null, hasPassword:false, adminToken:null, sheetUrl:"", sheet:null, destino:null, destStep:"q1", destNew:false, empresa:"", comunidad:"", clientes:[], appClients:[], listClients:[], proveedores:[], loans:[], rc:{shelf:"",counts:{},cur:null,val:"",done:{},w:false}, qrCm:4, qrSkip:new Set(), cat:null, catVer:null, catLoading:false, catSku:null, prefill:null, catImp:null, plate:null, niv:{}, lados:{}, fam:{}, baldas:{}, bars:new Map(), bar:"", barPick:null, minQ:"", pp:null, ppTab:"porpedir", ppSel:null, ppArr:null, ppQ:"", ppCode:"", ppLines:[{v:"",c:""}], ppLoading:false, ppMark:new Set(), alb:null, albs:null, cuad:null, cuadIn:"", cuadBusy:false, tg:null, adminWant:null, lastActive:Date.now(), tabId:Math.random().toString(36).slice(2) };
+  hf:{tec:"", tipo:"", q:""}, pinFor:null, pinShow:null, normasFor:null, normasBack:null, pinVal:"", pinMsg:"", pinBusy:false, pinEdit:null, hasPassword:false, adminToken:null, sheetUrl:"", sheet:null, destino:null, destStep:"q1", destNew:false, empresa:"", comunidad:"", clientes:[], appClients:[], listClients:[], proveedores:[], loans:[], rc:{shelf:"",counts:{},cur:null,val:"",done:{},w:false,blind:true,before:{},reveal:null,summary:false}, qrCm:4, qrSkip:new Set(), cat:null, catVer:null, catLoading:false, catSku:null, prefill:null, catImp:null, plate:null, niv:{}, lados:{}, fam:{}, baldas:{}, bars:new Map(), bar:"", barPick:null, minQ:"", pp:null, ppTab:"porpedir", ppSel:null, ppArr:null, ppQ:"", ppCode:"", ppLines:[{v:"",c:""}], ppLoading:false, ppMark:new Set(), alb:null, albs:null, cuad:null, cuadIn:"", cuadBusy:false, tg:null, adminWant:null, lastActive:Date.now(), tabId:Math.random().toString(36).slice(2) };
 
 const $ = s => document.querySelector(s);
 const app = $("#app");
@@ -917,7 +935,7 @@ function enter(t, tk){
 }
 function logout(msg){
   if(S.cat&&S.cat.admin) S.cat={ver:S.cat.ver, items:S.cat.items.map(r=>r.slice(0,4)), admin:false};
-  S.tecnico=null; S.lista=null; S.listaPrev=null; S.mirar=false; S.pending=null; S.modo=null; S.rev=null; S.actAs=null; S.admFor=null; S.admNew=false; S.browse=false; S.histM={}; S.histRecent=false; S.cart=null; S.pinFor=null; S.pinShow=null; S.normasFor=null; S.pinVal=""; S.adminOk=false; S.adminToken=null; S.changePw=false; S.hist=[]; S.q=""; S.sheet=null; S.destino=null; S.destStep="q1"; S.empresa=""; S.comunidad=""; S.rc={shelf:"",counts:{},cur:null,val:"",done:{},w:false};
+  S.tecnico=null; S.lista=null; S.listaPrev=null; S.mirar=false; S.pending=null; S.modo=null; S.rev=null; S.actAs=null; S.admFor=null; S.admNew=false; S.browse=false; S.histM={}; S.histRecent=false; S.cart=null; S.pinFor=null; S.pinShow=null; S.normasFor=null; S.pinVal=""; S.adminOk=false; S.adminToken=null; S.changePw=false; S.hist=[]; S.q=""; S.sheet=null; S.destino=null; S.destStep="q1"; S.empresa=""; S.comunidad=""; S.rc={shelf:"",counts:{},cur:null,val:"",done:{},w:false,blind:true,before:{},reveal:null,summary:false};
   go("login"); if(msg) toast(msg);
 }
 
@@ -2482,7 +2500,7 @@ function viewEdit(){
 function startAlta(pre){
   if(!canAlta()){ toast("Solo los administrativos pueden dar de alta productos."); return; }
   const keep=S.alta&&S.alta.ubic||"";
-  S.alta={step:1, foto:"", fotoB64:"", bar:"", nombre:"", desc:"", cant:1, ubic:keep, niv:0, lado:"", fam:"", ...(pre||{})};
+  S.alta={step:1, foto:"", fotoB64:"", bar:"", nombre:"", desc:"", cant:1, min:0, ubic:keep, niv:0, lado:"", fam:"", ...(pre||{})};
   if(S.alta.bar) webSearch(S.alta.bar);   // the names are ready by the time step 2 opens
   go("alta");
 }
@@ -2563,7 +2581,8 @@ function viewAlta(){
       <div class="photo${a.fotoB64?"":" nophoto"}">${a.fotoB64?`<img src="data:image/jpeg;base64,${a.fotoB64}" alt="">`:'<span style="font-size:56px">📷</span>'}</div>
       <button class="btn primary block" id="a_photo" ${ALTA_UP?"disabled":""}>${ALTA_UP?"Subiendo la foto… (puedes seguir)":a.fotoB64?"Repetir la foto":"Hacer foto"}</button>
       ${a.bar?`<p class="catnote" style="margin:0">Código de barras: <b style="font-family:var(--f-mono)">${esc(a.bar)}</b></p>`:`<button class="btn block" id="a_bar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5v14M7 5v14M10 5v14M14 5v14M16 5v14M20 5v14"/></svg>Escanear su código de barras</button>`}
-      <button class="btn primary block" id="a_next">${a.fotoB64||a.bar?"Siguiente":"Saltar este paso"}</button></section>`;
+      <button class="btn primary block" id="a_next" ${a.fotoB64?"":"disabled"}>${a.fotoB64?"Siguiente":"📷 Haz la foto para seguir"}</button>
+      <p class="note" style="margin:4px 0 0;text-align:center">La foto es obligatoria.</p></section>`;
     /* The photo uploads in the background: the next steps can be filled meanwhile. When it finishes, only step 1
        is redrawn; redrawing step 2 closed the keyboard while typing the name (Xavi's video, 6-11-2026). */
     $("#a_photo").onclick=async()=>{ const blob=await takePhoto(1000); if(!blob) return;
@@ -2591,7 +2610,7 @@ function viewAlta(){
     const bind=()=>{
       box.querySelectorAll("[data-sug]").forEach(b=>b.onclick=()=>{ const words=qWords(a.nombre), c=catIndex(); const list=[]; for(let i=0;i<c.items.length&&list.length<6;i++){ if(words.every(w=>c.text[i].includes(w))) list.push(c.items[i]); } const r=list[+b.dataset.sug]; if(!r) return; a.nombre=String(r[1]).toLocaleUpperCase("es-ES"); a.desc=r[2]&&fold(r[2])!==fold(r[1])?String(r[2]):""; if(a.famAuto){ a.fam=""; a.famSeen=false; } a.step=3; viewAlta(); });
       box.querySelectorAll("[data-have]").forEach(b=>b.onclick=()=>{ const p=S.products.get(b.dataset.have); if(!p) return;
-        a.move=p.codigo; a.nombre=p.nombre; a.desc=p.descripcion||""; a.cant=p.cantidad; a.fam=famOf(p)||famGuess(p.nombre)||""; a.famAuto=false; a.famSeen=true; a.ubic=""; a.niv=0; a.lado=""; a.step=3; viewAlta(); });
+        a.move=p.codigo; a.nombre=p.nombre; a.desc=p.descripcion||""; a.cant=p.cantidad; a.min=Number(p.minimo)||0; a.fam=famOf(p)||famGuess(p.nombre)||""; a.famAuto=false; a.famSeen=true; a.ubic=""; a.niv=0; a.lado=""; a.step=3; viewAlta(); });
     };
     n.addEventListener("input",()=>{ a.nombre=n.value; a.desc=""; box.innerHTML=altaSugs(a.nombre); bind(); app.querySelectorAll("#a_web .sel").forEach(x=>x.classList.remove("sel")); });
     drawAltaWeb();
@@ -2604,22 +2623,36 @@ function viewAlta(){
   if(a.step===3){
     if(!a.fam&&!a.famSeen){ a.fam=famGuess(a.nombre)||""; a.famAuto=!!a.fam; } a.famSeen=true;
     const mv=a.move&&S.products.get(a.move); if(a.move&&!mv) a.move="";
-    app.innerHTML=`<section class="alta">${bar}<h2>3. ¿Cuántos hay y dónde?</h2>
-      <p class="note" style="margin:0"><b>${esc(String(a.nombre).toLocaleUpperCase("es-ES"))}</b></p>
-      ${mv?`<p class="catnote" style="margin:0">♻️ Ya estaba subido como <b>${esc(mv.codigo)}</b>${SHELVES[mv.ubicacion]?` en <b>${esc(SHELVES[mv.ubicacion].name)}</b>`:""}. Se queda con su número: elige su sitio nuevo.</p>`:""}
-      <div class="bigstep"><button type="button" id="a_dec" aria-label="Menos">−</button><input id="a_cant" type="number" inputmode="numeric" min="0" value="${a.cant}" aria-label="Cantidad"><button type="button" id="a_inc" aria-label="Más">+</button></div>
-      ${a.famAuto?`<p class="note" style="margin:0">✨ He propuesto la familia por el nombre. Cámbiala si no es.</p>`:""}
-      ${altaFams(a.fam)}
-      ${a.fam||!FAM_POR_ALMACEN?`<p class="note" style="margin:0">${famRoom(a.fam)?`Va al <b>${ROOMS[famRoom(a.fam)]}</b>. Elige el estante:`:"Elige el estante:"}</p>${altaShelves(a.ubic, famRoom(a.fam))}
-      <div id="a_pos" class="alta"></div>`:`<p class="note" style="margin:0">Elige primero la familia; después salen los estantes donde va.</p>`}
-      <button class="btn primary block" id="a_more">✓ Guardar y completar la ficha</button>
-      <button class="btn block" id="a_back">Atrás</button></section>`;
+    app.innerHTML=`<section class="alta">${bar}
+      <div class="acard"><div class="acard-h"><span class="acard-n">1</span>¿Qué es?</div>
+        <div class="aqe">${a.fotoB64?`<img class="athumb" src="data:image/jpeg;base64,${a.fotoB64}" alt="">`:`<span class="athumb">📷</span>`}
+          <div><div class="aname">${esc(String(a.nombre).toLocaleUpperCase("es-ES"))}</div>
+          ${mv?`<div class="catnote" style="margin:4px 0 0">♻️ Ya estaba subido como <b>${esc(mv.codigo)}</b>. Se queda con su número.</div>`:""}</div></div>
+        ${a.famAuto?`<p class="note" style="margin:10px 0 0">✨ Familia propuesta por el nombre. Cámbiala si no es.</p>`:""}
+        ${altaFams(a.fam)}
+      </div>
+      <div class="acard"><div class="acard-h"><span class="acard-n">2</span>¿Cuánto?</div>
+        <div class="label">Cantidad</div>
+        <div class="bigstep"><button type="button" id="a_dec" aria-label="Menos">−</button><input id="a_cant" type="number" inputmode="numeric" min="0" value="${a.cant}" aria-label="Cantidad"><button type="button" id="a_inc" aria-label="Más">+</button></div>
+        <div class="label" style="margin-top:12px">Stock mínimo · avisa al bajar de aquí (0 = sin aviso)</div>
+        <div class="bigstep"><button type="button" id="a_mdec" aria-label="Menos">−</button><input id="a_min" type="number" inputmode="numeric" min="0" value="${a.min}" aria-label="Stock mínimo"><button type="button" id="a_minc" aria-label="Más">+</button></div>
+      </div>
+      <div class="acard"><div class="acard-h"><span class="acard-n">3</span>¿Dónde?</div>
+        ${a.fam||!FAM_POR_ALMACEN?`<p class="note" style="margin:0 0 6px">${famRoom(a.fam)?`Va al <b>${ROOMS[famRoom(a.fam)]}</b>. Elige el estante:`:"Elige el estante:"}</p>${altaShelves(a.ubic, famRoom(a.fam))}
+        <div id="a_pos" class="alta" style="margin-top:6px"></div>`:`<p class="note" style="margin:0">Elige primero la familia (arriba); después salen los estantes donde va.</p>`}
+      </div>
+      <button class="btn primary block" id="a_more">✓ Guardar</button>
+      <button class="linkbtn" id="a_full" style="display:block;width:100%;margin-top:8px;text-align:center">Guardar y completar la ficha ›</button>
+      <button class="btn block" id="a_back" style="margin-top:8px">Atrás</button></section>`;
     const c=$("#a_cant"), setC=v=>{ a.cant=Math.max(0,Math.floor(Number(v)||0)); c.value=a.cant; };
     c.onchange=()=>setC(c.value); $("#a_dec").onclick=()=>setC(a.cant-1); $("#a_inc").onclick=()=>setC(a.cant+1);
+    const m=$("#a_min"), setM=v=>{ a.min=Math.max(0,Math.floor(Number(v)||0)); m.value=a.min; };
+    m.onchange=()=>setM(m.value); $("#a_mdec").onclick=()=>setM(a.min-1); $("#a_minc").onclick=()=>setM(a.min+1);
     app.querySelectorAll("[data-fam]").forEach(b=>b.onclick=()=>{ a.fam=b.dataset.fam; a.famAuto=false; const rm=famRoom(a.fam); if(a.ubic&&rm&&roomOf(a.ubic)!==rm){ a.ubic=""; a.niv=0; } const y=window.scrollY; viewAlta(); window.scrollTo(0,y); });
     app.querySelectorAll("[data-sh]").forEach(b=>b.onclick=()=>{ a.ubic=b.dataset.sh; app.querySelectorAll("[data-sh]").forEach(x=>{ x.classList.toggle("sel",x===b); x.setAttribute("aria-pressed",String(x===b)); }); if(a.niv>nBaldas(a.ubic)) a.niv=0; drawAltaPos(); });
     drawAltaPos();
-    $("#a_more").onclick=()=>altaSave(true);   // always finish in the full form (Xavi, 2026-10-15)
+    $("#a_more").onclick=()=>altaSave(false);   // termina directo (Xavi, 2026-12-17)
+    $("#a_full").onclick=()=>altaSave(true);     // opcional: abrir la ficha completa
     $("#a_back").onclick=()=>{ a.step=2; viewAlta(); };
     return;
   }
@@ -2635,16 +2668,17 @@ function viewAlta(){
 async function altaSave(more){
   const a=S.alta; if(!a||S.busy) return;
   const nombre=String(a.nombre||"").trim().toLocaleUpperCase("es-ES"); if(!nombre){ a.step=2; viewAlta(); return; }
+  if(!a.fotoB64){ toast("Haz la foto: es obligatoria."); a.step=1; viewAlta(); return; }
   const miss=!a.fam?"Elige la familia.":!SHELVES[a.ubic]?"Elige el estante.":!a.niv?"Elige la altura: en qué balda está.":!a.lado?"Elige el lado: izquierda, centro o derecha.":"";
   if(miss){ toast(miss); const box=$(!a.fam?".famgrid":SHELVES[a.ubic]?"#a_pos":".shgrid"); if(box) box.scrollIntoView({behavior:"smooth",block:"center"}); return; }
-  S.busy=true; app.querySelectorAll("#a_save,#a_more").forEach(b=>{ b.disabled=true; b.dataset.txt=b.textContent; b.textContent="Guardando… (espera a Google)"; });
+  S.busy=true; app.querySelectorAll("#a_more,#a_full").forEach(b=>{ b.disabled=true; b.dataset.txt=b.textContent; b.textContent="Guardando… (espera a Google)"; });
   let r=null;
   try{
     if(ALTA_UP) await ALTA_UP;   // the photo goes with the product
     const mv=a.move&&S.products.get(a.move);
-    if(mv) r=await api("api_saveProduct", tecAuth(), {codigo:mv.codigo, nombre:mv.nombre, descripcion:mv.descripcion||"", ubicacion:a.ubic, foto:a.foto||mv.foto||"", prestamo:!!mv.prestamo, proveedor:mv.proveedor||"", minimo:Number(mv.minimo)||0, cantidad:a.cant, nivel:a.niv, lado:a.lado, familia:a.fam}, false);
+    if(mv) r=await api("api_saveProduct", tecAuth(), {codigo:mv.codigo, nombre:mv.nombre, descripcion:mv.descripcion||"", ubicacion:a.ubic, foto:a.foto||mv.foto||"", prestamo:!!mv.prestamo, proveedor:mv.proveedor||"", minimo:Number(a.min)||0, cantidad:a.cant, nivel:a.niv, lado:a.lado, familia:a.fam}, false);
     for(let i=0;i<3&&!r;i++){
-      try{ r=await api("api_saveProduct", tecAuth(), {codigo:nextCode(), nombre, descripcion:String(a.desc||"").toLocaleUpperCase("es-ES"), ubicacion:a.ubic||"", foto:a.foto||"", prestamo:false, proveedor:"", cantidad:a.cant, nivel:a.niv, lado:a.lado, familia:a.fam}, true); }
+      try{ r=await api("api_saveProduct", tecAuth(), {codigo:nextCode(), nombre, descripcion:String(a.desc||"").toLocaleUpperCase("es-ES"), ubicacion:a.ubic||"", foto:a.foto||"", prestamo:false, proveedor:"", minimo:Number(a.min)||0, cantidad:a.cant, nivel:a.niv, lado:a.lado, familia:a.fam}, true); }
       catch(err){ if(err&&err.code==="exists"){ await poll(); continue; } throw err; }
     }
     if(!r) throw {code:"busy"};
@@ -2661,7 +2695,7 @@ async function altaSave(more){
   }catch(err){
     if(err&&err.code==="auth") toast("Solo los administrativos pueden dar de alta productos.");
     else handleWriteError(err);
-  }finally{ S.busy=false; app.querySelectorAll("#a_save,#a_more").forEach(b=>{ b.disabled=false; if(b.dataset.txt) b.textContent=b.dataset.txt; }); }
+  }finally{ S.busy=false; app.querySelectorAll("#a_more,#a_full").forEach(b=>{ b.disabled=false; if(b.dataset.txt) b.textContent=b.dataset.txt; }); }
 }
 
 /* ---------- 🖥 Contabilizar desde el ordenador (Xavi, 5-11-2026; borrador aprobado) ----------
@@ -3903,11 +3937,14 @@ function recountItems(){
   return [...S.products.values()].filter(p=>k==="all"||locKey(p)===k||(k[0]==="@"&&SHELVES[locKey(p)]&&roomOf(locKey(p))===k.slice(1))).sort((a,b)=>a.nombre.localeCompare(b.nombre,"es"));
 }
 function viewRecount(){
+  if(S.rc.summary) return rcSummary();
   const opts=[["","Elige qué vas a contar…"],["all","Todo"],["@main","Todo el almacén principal"],...shelvesIn("main").map(([k,v])=>[k,"&nbsp;&nbsp;&nbsp;"+v.name]),["@cb","Todo el Cuarto blanco"],...shelvesIn("cb").map(([k,v])=>[k,"&nbsp;&nbsp;&nbsp;"+v.name]),["none","Sin ubicación"]];
   const items=recountItems(), done=Object.keys(S.rc.done).length;
   $("#adm").innerHTML = `
-    ${S.rc.cur?countCard():`<button class="btn primary block" id="r_scan">📷 Contar escaneando</button>
-    <p class="note">Escanea la etiqueta, escribe cuántos hay y se guarda al momento. La cámara se vuelve a abrir sola para el siguiente.${done?` <b>Llevas ${done} contado${done===1?"":"s"}.</b>`:""}</p>`}
+    ${S.rc.cur?countCard():`<label class="rctoggle"><input type="checkbox" id="r_blind" ${S.rc.blind?"checked":""}><span>🙈 Contar a ciegas · no enseña el número de la app, para contar de verdad</span></label>
+    <button class="btn primary block" id="r_scan">📷 Contar escaneando</button>
+    <p class="note">Escanea la etiqueta, escribe cuántos hay y se guarda al momento. La cámara se vuelve a abrir sola para el siguiente.${done?` <b>Llevas ${done} contado${done===1?"":"s"}.</b>`:""}</p>
+    ${done?`<button class="btn block" id="r_fin">✓ Terminar y ver resumen (${done})</button>`:""}`}
     <p class="note">O por estantes: cuenta lo que hay de verdad y escríbelo. Deja vacío lo que no cuentes. Al guardar, la app corrige solo lo que no coincide y lo apunta en el historial como «Recuento».</p>
     <label class="field"><span class="label">Qué contar</span><select id="r_shelf">${opts.map(([k,v])=>`<option value="${k}" ${S.rc.shelf===k?"selected":""}>${v}</option>`).join("")}</select></label>
     ${S.rc.shelf&&items.length?`<p class="note">Faltan por contar aquí: <b>${items.filter(p=>S.rc.done[p.codigo]===undefined).length}</b> de ${items.length}.</p>`:""}
@@ -3921,7 +3958,21 @@ function viewRecount(){
   });
   const b=$("#r_save"); if(b) b.onclick=saveRecount;
   const sc=$("#r_scan"); if(sc) sc.onclick=()=>countScan();
+  const bl=$("#r_blind"); if(bl) bl.onchange=()=>{ S.rc.blind=bl.checked; viewRecount(); };
+  const fin=$("#r_fin"); if(fin) fin.onclick=()=>{ S.rc.summary=true; viewRecount(); };
   if(S.rc.cur) bindCountCard();
+}
+function rcSummary(){
+  const codes=Object.keys(S.rc.done);
+  const diffs=codes.filter(c=>S.rc.before[c]!==undefined&&S.rc.before[c]!==S.rc.done[c]);
+  const ok=codes.length-diffs.length;
+  $("#adm").innerHTML=`
+    <div class="rcsum${diffs.length?"":" good"}">✓ ${codes.length} contado${codes.length===1?"":"s"} · ${diffs.length} no cuadra${diffs.length===1?"":"n"}, ${ok} bien</div>
+    ${diffs.length?`<div class="label">Lo que no cuadraba (ya corregido en la app)</div><div class="list">${diffs.map(c=>{ const p=S.products.get(c), bb=S.rc.before[c], h=S.rc.done[c]; return `<div class="rcdrow"><span class="txt"><div class="name">${esc(p?p.nombre:c)}</div><div class="code">${esc(c)}</div></span><span class="rcpill app">App ${bb}</span><span class="rcpill hay">Hay ${h}</span></div>`; }).join("")}</div>`:`<p class="note">Todo lo que contaste cuadraba con la app. 👏</p>`}
+    <button class="btn primary block" id="rc_done">✓ Listo</button>
+    <button class="btn block" id="rc_more">Seguir contando</button>`;
+  $("#rc_done").onclick=()=>{ S.rc.summary=false; S.rc.done={}; S.rc.before={}; S.rc.counts={}; S.rc.reveal=null; viewRecount(); };
+  $("#rc_more").onclick=()=>{ S.rc.summary=false; viewRecount(); };
 }
 
 /* Scan-to-count: scan a label, type what is really there, save; the camera reopens for the next one. */
@@ -3929,24 +3980,28 @@ function countScan(){ S.scanFor="count"; openScanner(); }
 function countCard(){
   const p=S.products.get(S.rc.cur); if(!p) return "";
   const img=imgFor(p), sh=locKey(p)==="none"?null:locOf(p), prev=S.rc.done[p.codigo];
+  const blind=S.rc.blind&&S.rc.reveal!==p.codigo;
   return `<div class="cnt">
     <div class="ctop"><span class="thumb">${img?`<img src="${img}" alt="">`:esc(initials(p.nombre))}</span>
-      <span><div class="pname">${esc(p.nombre)}</div><div class="code">${esc(p.codigo)}${sh?` · ${esc(sh.name)}`:""} · en la app: <b>${p.cantidad}</b></div>${prev!==undefined?`<div class="code">Ya lo contaste: ${prev}</div>`:""}</span></div>
+      <span><div class="pname">${esc(p.nombre)}</div><div class="code">${esc(p.codigo)}${sh?` · ${esc(sh.name)}`:""}${blind?"":` · en la app: <b>${p.cantidad}</b>`}</div>${prev!==undefined?`<div class="code">Ya lo contaste: ${prev}</div>`:""}</span></div>
     <label class="label" for="c_val">¿Cuántos hay de verdad?</label>
     <div class="stepper"><button data-cs="-10">−10</button><button data-cs="-1">−1</button><input id="c_val" type="number" inputmode="numeric" min="0" step="1" value="${esc(S.rc.val)}" placeholder="?"><button data-cs="1">+1</button><button data-cs="10">+10</button></div>
+    ${blind?`<div class="rcblind">🙈 Cuenta sin mirar lo que dice la app. <button type="button" class="rclink" id="c_reveal">Ver igualmente</button></div>`:""}
     ${S.rc.w?weighBox(p):`<button class="btn block" id="c_wopen">⚖️ Contar por peso</button>`}
     <button class="btn primary block" id="c_next">Guardar y escanear el siguiente</button>
-    <div class="links"><button class="btn" id="c_save">Guardar y terminar</button><button class="btn" id="c_cancel">Cancelar</button></div>
+    <div class="links"><button class="btn" id="c_save">Terminar y ver resumen</button><button class="btn" id="c_cancel">Cancelar</button></div>
   </div>`;
 }
 function bindCountCard(){
   const i=$("#c_val"), p=S.products.get(S.rc.cur);
+  const blind=S.rc.blind&&S.rc.reveal!==p.codigo;
   i.oninput=()=>{ S.rc.val=i.value; };
-  app.querySelectorAll("[data-cs]").forEach(b=>b.onclick=()=>{ const base=i.value===""?p.cantidad:Math.floor(Number(i.value)||0); i.value=Math.max(0,base+Number(b.dataset.cs)); S.rc.val=i.value; });
+  app.querySelectorAll("[data-cs]").forEach(b=>b.onclick=()=>{ const base=i.value===""?(blind?0:p.cantidad):Math.floor(Number(i.value)||0); i.value=Math.max(0,base+Number(b.dataset.cs)); S.rc.val=i.value; });
   i.onkeydown=e=>{ if(e.key==="Enter") saveCount(true); };
   $("#c_next").onclick=()=>saveCount(true);
-  $("#c_save").onclick=()=>saveCount(false);
+  $("#c_save").onclick=()=>saveCount(false,true);
   $("#c_cancel").onclick=()=>{ S.rc.cur=null; S.rc.val=""; viewRecount(); };
+  const rv=$("#c_reveal"); if(rv) rv.onclick=()=>{ S.rc.reveal=p.codigo; viewRecount(); };
   const wo=$("#c_wopen"); if(wo) wo.onclick=()=>{ S.rc.w=true; viewRecount(); const f=$("#w_g"); if(f&&!f.value) f.focus(); };
   if(S.rc.w) bindWeigh(p);
   if(!("ontouchstart" in window)) i.focus();
@@ -3977,11 +4032,13 @@ function bindWeigh(p){
   calc();
 }
 let RCQ=Promise.resolve();
-function saveCount(next){
+function saveCount(next,end){
   const p=S.products.get(S.rc.cur); if(!p) return;
   const raw=$("#c_val").value; if(raw===""){ toast("Escribe cuántos hay (aunque sea 0)."); return; }
   const n=Math.max(0,Math.floor(Number(raw)||0)), code=p.codigo, before=p.cantidad;
-  p.cantidad=n; remember("qty",code,n); S.rc.done[code]=n; delete S.rc.counts[code]; S.rc.cur=null; S.rc.val="";
+  if(S.rc.before[code]===undefined) S.rc.before[code]=before;
+  p.cantidad=n; remember("qty",code,n); S.rc.done[code]=n; delete S.rc.counts[code]; S.rc.cur=null; S.rc.val=""; S.rc.reveal=null;
+  if(end) S.rc.summary=true;
   toast(n===before?`${code}: ${n}, coincide.`:`${code}: ${n} (antes ${before}).`);
   viewRecount();
   RCQ=RCQ.then(()=>api("api_recount", S.adminToken, {[code]:n})).catch(err=>{
@@ -3998,8 +4055,9 @@ async function saveRecount(){
   const b=$("#r_save"); if(b){ b.disabled=true; b.textContent="Guardando…"; }
   try{
     const r=await api("api_recount", S.adminToken, counts);
-    Object.keys(counts).forEach(c=>{ const p=S.products.get(c); if(p){ p.cantidad=counts[c]; remember("qty",c,counts[c]); } delete S.rc.counts[c]; });
+    Object.keys(counts).forEach(c=>{ const p=S.products.get(c); if(p){ if(S.rc.before[c]===undefined) S.rc.before[c]=p.cantidad; p.cantidad=counts[c]; remember("qty",c,counts[c]); } S.rc.done[c]=counts[c]; delete S.rc.counts[c]; });
     toast(`Recuento guardado: ${r.fixed} corregido${r.fixed===1?"":"s"}, ${r.same} coincide${r.same===1?"":"n"}.`);
+    S.rc.summary=true;
   }catch(err){ adminError(err); }
   S.busy=false;
   if(S.view==="admin"&&S.adminTab==="rec") viewRecount();
@@ -4766,7 +4824,7 @@ function applyData(r){
 function typing(){ const a=document.activeElement; return a&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA"||a.tagName==="SELECT"); }
 /* Each publish changes APP_VERSION. The phone checks for a newer copy of the page and reloads by itself,
    so nobody stays on an old version because of the browser cache. */
-const APP_VERSION="2026-12-15.1";
+const APP_VERSION="2026-12-17.1";
 async function checkUpdate(){
   try{
     const url=location.origin+location.pathname;
