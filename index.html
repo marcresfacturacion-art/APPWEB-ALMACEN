@@ -344,7 +344,7 @@ form.edit .check span{flex:1;min-width:0}
 .shtile{min-height:58px;border-radius:12px;border:3px solid transparent;background:var(--c);color:#fff;font-weight:700;font-size:13px;text-shadow:0 1px 2px rgba(0,0,0,.7);cursor:pointer;padding:4px}
 .shtile b{display:inline-block;background:rgba(0,0,0,.5);border-radius:6px;padding:2px 6px;text-shadow:none;line-height:1.2}
 .paraq{display:flex;flex-direction:column;gap:6px;align-items:flex-start}.paraq #q_pbox{display:flex;flex-direction:column;gap:6px;width:100%}.paraq #q_pbox[hidden]{display:none}.paraq input{width:100%;min-height:44px;font-size:16px}.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{border:1.5px solid var(--accent);background:var(--surface);color:var(--accent);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600;cursor:pointer}.chip.on{background:var(--accent);color:var(--accent-fg)}.qn.hint{outline:3px solid var(--accent);outline-offset:2px}.nbp{color:var(--accent);font-weight:600}
-.famgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.famtile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;min-height:64px;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer;font-size:14px}.famtile span{font-size:20px;line-height:1}.famtile small{color:var(--muted);font-size:12px;line-height:1.2}.famtile[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--accent-fg)}.famtile[aria-pressed="true"] small{color:var(--accent-fg)}
+.famgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.famtile{display:flex;align-items:center;justify-content:center;text-align:center;min-height:52px;padding:10px 10px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer;font-size:15px;font-weight:700;line-height:1.25}.famtile[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--accent-fg)}
 .posgrid{display:grid;grid-template-columns:1fr;gap:8px}.posgrid.three{grid-template-columns:1fr 1fr 1fr}.posgrid .btn{min-height:56px;font-size:16px;padding:0 6px}.posgrid .btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg)}
 .shtile.sel{border-color:var(--fg);box-shadow:0 0 0 3px var(--accent)}
 .acard{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:13px 13px 15px;margin-bottom:12px}
@@ -2509,7 +2509,7 @@ function altaShelves(sel, room){
   return Object.entries(ROOMS).filter(([rk])=>!room||rk===room).map(([rk,rn])=>`<div class="label">${rn}</div><div class="shgrid">${shelvesIn(rk).map(([k,v])=>tile(k,v)).join("")}</div>`).join("");
 }
 function altaFams(sel){
-  return `<div class="label">Familia · obligatorio</div><div class="famgrid">${Object.entries(FAMILIAS).map(([k,f])=>`<button type="button" class="famtile" data-fam="${k}" aria-pressed="${sel===k}"><span>${f.i}</span><b>${esc(f.n)}</b>${f.s?`<small>${esc(f.s)}</small>`:""}</button>`).join("")}</div>`;
+  return `<div class="label">Familia · obligatorio</div><div class="famgrid">${Object.entries(FAMILIAS).map(([k,f])=>`<button type="button" class="famtile" data-fam="${k}" aria-pressed="${sel===k}"><b>${esc(f.n)}</b></button>`).join("")}</div>`;
 }
 /* New products must say shelf, height and side (Xavi, 2026-10-13). */
 function altaPos(a){
@@ -4824,7 +4824,7 @@ function applyData(r){
 function typing(){ const a=document.activeElement; return a&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA"||a.tagName==="SELECT"); }
 /* Each publish changes APP_VERSION. The phone checks for a newer copy of the page and reloads by itself,
    so nobody stays on an old version because of the browser cache. */
-const APP_VERSION="2026-12-17.1";
+const APP_VERSION="2026-12-17.2";
 async function checkUpdate(){
   try{
     const url=location.origin+location.pathname;
