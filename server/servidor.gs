@@ -154,19 +154,15 @@ function plainId_(id) { return String(id || '').split(/[~*]/)[0]; }
  * el movimiento queda a nombre del técnico y en Detalle «Lo apuntó …». */
 var ACT_BY_ = null;
 function tech_(id) {
-  var raw = String(id || ''), tid = plainId_(raw), tk = raw.indexOf('~') > 0 ? raw.slice(raw.indexOf('~') + 1) : '';
+  var raw = String(id || ''), tid = plainId_(raw);
   if (raw.indexOf('*') > 0) {
     var by = admin_(raw.slice(raw.indexOf('*') + 1));
     if (!gestor_(by)) throw new Error('auth');
     ACT_BY_ = by;
     return techRow_(tid);
   }
-  var t = techRow_(tid), rec = pins_()[tid];
-  if (!rec) return t;
-  var c = CacheService.getScriptCache(), v = tk && c.get('tk_' + tk);
-  if (!v || v !== tid + '|' + rec.split('|')[0]) throw new Error('pin');
-  c.put('tk_' + tk, v, 21600);
-  return t;
+  /* Sin PIN (Xavi, 21-12-2026): se entra solo con el nombre. */
+  return techRow_(tid);
 }
 function dest_(d) {
   d = d || {};
@@ -982,14 +978,7 @@ function adminLogin_(tecId, pw) {
 function adminEnter_(tecId, pw, dev) {
   return guard_(function () {
     var tid = plainId_(tecId), t = restrictedRow_(tid), c = CacheService.getScriptCache();
-    var fails = Number(c.get('admf_' + tid)) || 0;
-    if (fails >= 6) return { err: 'pinlock' };
-    var props = PropertiesService.getScriptProperties(), fixed = fixedPw_(), ok;
-    if (fixed) ok = String(pw || '').trim().toUpperCase() === String(fixed).trim().toUpperCase();
-    else if (props.getProperty('PW_HASH')) ok = hash_(pw, props.getProperty('PW_SALT')) === props.getProperty('PW_HASH');
-    else return { err: 'nopw' };
-    if (!ok) { Utilities.sleep(300); c.put('admf_' + tid, String(fails + 1), 900); return { err: 'wrong', left: 5 - fails }; }
-    c.remove('admf_' + tid);
+    /* Sin contraseña (Xavi, 21-12-2026): entra directamente cualquier administrativo (restringido). */
     admDevAdd_(dev, tid);
     var rec = pins_()[tid], tk = Utilities.getUuid();
     c.put('tk_' + tk, tid + '|' + (rec ? rec.split('|')[0] : ''), 21600);
@@ -1603,23 +1592,10 @@ function gestorTok_(token) { var t = admin_(token); if (!gestor_(t)) throw new E
 function pins_() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('PINS') || '{}'); } catch (e) { return {}; } }
 function pinLogin_(tecId, pin, dev) {
   return guard_(function () {
-    var tid = plainId_(tecId), t = techRow_(tid), rec = pins_()[tid], c = CacheService.getScriptCache();
-    if (!rec) {
-      if (!devOk_(t, dev)) return { err: 'otherdev' };
-      var tk0 = Utilities.getUuid(); c.put('tk_' + tk0, tid + '|', 21600); return { ok: true, tk: tk0, nopin: true };
-    }
-    var fails = Number(c.get('pinf_' + tid)) || 0;
-    if (fails >= 4) return { err: 'pinlock' };
-    var salt = rec.split('|')[0];
-    Utilities.sleep(300);
-    if (hash_(String(pin || '').trim(), salt) !== rec.split('|')[1]) {
-      c.put('pinf_' + tid, String(fails + 1), 900);
-      return { err: 'pinwrong', left: 3 - fails };
-    }
-    c.remove('pinf_' + tid);
+    var tid = plainId_(tecId), t = techRow_(tid), c = CacheService.getScriptCache();
+    /* Sin PIN (Xavi, 21-12-2026): se registra el móvil y se entra solo con el nombre. */
     if (!devOk_(t, dev)) return { err: 'otherdev' };
-    var tk = Utilities.getUuid(); c.put('tk_' + tk, tid + '|' + salt, 21600);
-    return { ok: true, tk: tk, nombre: t.nombre };
+    var tk0 = Utilities.getUuid(); c.put('tk_' + tk0, tid + '|', 21600); return { ok: true, tk: tk0, nopin: true };
   });
 }
 /* ---------- Un solo móvil por técnico (Xavi, 27-11-2026) ----------
