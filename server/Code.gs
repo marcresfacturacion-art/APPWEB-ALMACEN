@@ -147,19 +147,15 @@ function plainId_(id) { return String(id || '').split(/[~*]/)[0]; }
  * el movimiento queda a nombre del técnico y en Detalle «Lo apuntó …». */
 var ACT_BY_ = null;
 function tech_(id) {
-  var raw = String(id || ''), tid = plainId_(raw), tk = raw.indexOf('~') > 0 ? raw.slice(raw.indexOf('~') + 1) : '';
+  var raw = String(id || ''), tid = plainId_(raw);
   if (raw.indexOf('*') > 0) {
     var by = admin_(raw.slice(raw.indexOf('*') + 1));
     if (!gestor_(by)) throw new Error('auth');
     ACT_BY_ = by;
     return techRow_(tid);
   }
-  var t = techRow_(tid), rec = pins_()[tid];
-  if (!rec) return t;
-  var c = CacheService.getScriptCache(), v = tk && c.get('tk_' + tk);
-  if (!v || v !== tid + '|' + rec.split('|')[0]) throw new Error('pin');
-  c.put('tk_' + tk, v, 21600);
-  return t;
+  /* Sin PIN (Xavi, 21-12-2026): se entra solo con el nombre. */
+  return techRow_(tid);
 }
 function dest_(d) {
   d = d || {};

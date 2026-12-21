@@ -911,16 +911,34 @@ function devId(){
   }catch(e){ return ""; }
 }
 async function login(t){
-  if(t.restringido){ S.admFor=t; S.admMsg=""; S.loginQ=""; return viewAdmEnter(); }
-  if(t.pin){ S.pinFor=t; S.pinVal=""; S.pinMsg=""; S.loginQ=""; return viewPin(); }
-  /* Without a PIN the phone is still checked (and registered the first time). */
   if(S.busy) return; S.busy=true;
+  if(t.restringido){
+    /* Sin contraseña: pedimos el acceso directo. Si el servidor todavía la exige, se muestra la pantalla de antes. */
+    if(S.needPw){ S.busy=false; S.admFor=t; S.admMsg=""; S.loginQ=""; return viewAdmEnter(); }
+    let r;
+    try{ r=await api("api_adminEnter", t.id, "", devId()); }
+    catch(err){
+      S.busy=false;
+      const c=err&&err.code;
+      if(c==="wrong"||c==="nopw"||oldServer(err)){ S.needPw=true; S.admFor=t; S.admMsg=""; S.loginQ=""; return viewAdmEnter(); }
+      if(c==="otherdev"){ S.loginMsg=OTHERDEV_MSG; if(S.view==="login") viewLogin(); return; }
+      if(c==="network"||c==="slow"){ toast(netMsg()); if(S.view==="login") viewLogin(); return; }
+      toast("No se ha podido entrar. Inténtalo otra vez."); if(S.view==="login") viewLogin(); return;
+    }
+    S.busy=false;
+    S.adminToken=r.token; S.adminOk=true; S.admNew=true; S.browse=false; S.hist=[]; S.histM={};
+    if(!normasOk(t)){ S.normasFor={t, tk:r.tk}; return viewNormas(); }
+    return enter(t, r.tk);
+  }
+  /* Técnico sin PIN: se registra el móvil y entra. Si el servidor aún pide PIN, sale el teclado. */
   let tk="";
   try{ const r=await api("api_pinLogin", t.id, "", devId()); tk=r&&r.tk||""; }
   catch(err){
     S.busy=false;
-    if(err&&err.code==="otherdev"){ S.loginMsg=OTHERDEV_MSG; if(S.view==="login") viewLogin(); return; }
-    if(!(err&&(err.code==="network"||err.code==="slow"||oldServer(err)))){ toast("No se ha podido entrar. Inténtalo otra vez."); return; }
+    const c=err&&err.code;
+    if((c==="pinwrong"||c==="pinlock"||c==="pin")&&t.pin){ S.pinFor=t; S.pinVal=""; S.pinMsg=""; S.loginQ=""; return viewPin(); }
+    if(c==="otherdev"){ S.loginMsg=OTHERDEV_MSG; if(S.view==="login") viewLogin(); return; }
+    if(!(c==="network"||c==="slow"||oldServer(err))){ toast("No se ha podido entrar. Inténtalo otra vez."); return; }
   }
   S.busy=false;
   enter(t,tk);
@@ -1285,8 +1303,6 @@ function viewModo(){
     <h2 class="tq" style="font-size:25px">¿Cómo quieres entrar?</h2>
     <button class="tmode" data-modo="normal"><span class="ci">🧑‍💼</span><span><b>NORMAL</b><small>Administrativo, como siempre</small></span></button>
     <button class="tmode" data-modo="lista"><span class="ci">🛒</span><span><b>LISTA DE TÉCNICO</b><small>Eliges un técnico y lo que saques se apunta a su nombre</small></span></button>
-    <button class="tmode ghost" data-modo="demo"><span class="ci">👻</span><span><b>DEMOSTRACIÓN</b><small>Como un técnico, pero no se apunta nada</small></span></button>
-    <button class="tmode" data-modo="rev"><span class="ci">🔍</span><span><b>REVISIÓN</b><small>Ver todo lo que ha hecho un técnico</small></span></button>
   </section>`;
   S.modo=null;
   app.querySelectorAll("[data-modo]").forEach(b=>b.onclick=()=>{
@@ -3016,9 +3032,9 @@ function openAdm(tab){
 }
 function viewTiles(){
   const n=cartGet().items.length;
-  const T=[["buscar","🔎","Buscar",""],["mapa","🗺️","Mapa",""],["hist","📋","Historial","por días"],["parte","📄","Actualización de stock","parte del día"],
+  const T=[["buscar","🔎","Buscar",""],["mapa","🗺️","Mapa",""],["parte","📄","Actualización de stock","parte del día"],
     ["pp","🧾","Pedir",`y Por pedir${ppCount()?` · ${ppCount()}`:""}`],["cuad","📓","Cuaderno","notas y avisos"],["pre","🔁","Préstamos",S.loans.length?`${S.loans.length} fuera`:""],["qr","🏷️","Etiquetas QR",""],["rec","🔢","Recuento",""],
-    ...(canAlta()?[["alta","➕","Material nuevo",""]]:[]),["tec","👷","Técnicos","y PIN"],...(isPC()?[["pc","🖥","Contabilizar","en el ordenador"]]:[])];
+    ...(canAlta()?[["alta","➕","Material nuevo",""]]:[]),["tec","👷","Técnicos",""]];
   app.innerHTML=`
     ${S.destino?`<div class="destbar"><span>Para: <b>${esc(destLabel())}</b></span><button class="linkbtn" id="d_change">Cambiar</button></div>`:""}
     <button class="giant" id="scan"><span class="gt">📷 Escanear</span><small>QR o código de barras</small></button>
@@ -4068,27 +4084,21 @@ function viewTechs(){
   const list=S.techs.filter(t=>t.activo!==false).sort((a,b)=>a.nombre.localeCompare(b.nombre,"es"));
   const G=isGestor(), me=S.techs.find(x=>S.tecnico&&x.id===S.tecnico.id), sinPin=list.filter(t=>!t.pin).length;
   const trow=t=>`<div class="trow tpin"><span class="name">${esc(t.nombre)}${t.prueba?'<span class="pill">Prueba</span>':""}
-      <span class="pinst ${t.pin?"ok":"no"}">${t.pin?(S.pinShow?(S.pinShow[t.id]?`🔑 PIN: <b class="pinval">${esc(S.pinShow[t.id])}</b>`:"🔑 Tiene PIN (puesto antes: vuelve a ponerlo para verlo)"):"🔑 Tiene PIN"):"Sin PIN"}</span>
       <span class="pinst ${normasOk(t)?"ok":"mut"}">${normasOk(t)?"📄 Aceptó las normas el "+new Date(t.normas.fecha).toLocaleDateString("es-ES"):"Sin aceptar las normas"}</span>
       ${t.restringido?"":`<span class="pinst ${t.movil?"ok":"mut"}">${t.movil?"📱 Su móvil, desde el "+new Date(t.movil).toLocaleDateString("es-ES"):"📱 Aún no ha entrado con su móvil"}</span>`}</span>
-      ${G?`<span class="tbtns"><button class="btn" data-pin="${esc(t.id)}">${t.pin?"Cambiar PIN":"Poner PIN"}</button>${t.restringido||!t.movil?"":`<button class="btn" data-dev="${esc(t.id)}">Cambiar de móvil</button>`}${t.restringido?"":`<button class="linkbtn danger" data-del="${esc(t.id)}">Quitar</button>`}</span>`:""}</div>
-    ${S.pinEdit===t.id?`<form class="pinedit" data-pf="${esc(t.id)}" novalidate><input id="pe_val" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="4 números" aria-label="PIN nuevo de ${esc(t.nombre)}">
-      <button class="btn primary" type="submit">Guardar</button><button class="btn" type="button" id="pe_no">Cancelar</button>${t.pin?`<button class="linkbtn danger" type="button" id="pe_del">Quitar el PIN</button>`:""}</form>`:""}`;
+      ${G?`<span class="tbtns">${t.restringido||!t.movil?"":`<button class="btn" data-dev="${esc(t.id)}">Cambiar de móvil</button>`}${t.restringido?"":`<button class="linkbtn danger" data-del="${esc(t.id)}">Quitar</button>`}</span>`:""}</div>`;
   $("#adm").innerHTML = `
-    <p class="note">Estos nombres son los que aparecen al entrar en la app. Quien tiene PIN tiene que escribirlo para entrar. Cada técnico solo puede entrar desde su móvil (el primero con el que entró) o desde un móvil u ordenador donde haya entrado un administrativo.${G?"":" Solo Xavi y Nicusor pueden poner PIN y añadir o quitar personas."}</p>
-    ${G&&me&&!me.pin?'<div class="sheet albmsg">Pon primero tu propio PIN: si no, cualquiera podría entrar con tu nombre.</div>':""}
-    ${G?`<button class="btn block" id="t_show">${S.pinShow?"🙈 Ocultar los PIN":"👁 Ver los PIN"}</button>`:""}
-    ${sinPin?`<p class="note"><b>${sinPin}</b> persona${sinPin===1?"":"s"} todavía sin PIN: entra${sinPin===1?"":"n"} solo con el nombre.</p>`:""}
+    <p class="note">Estos nombres son los que aparecen al entrar en la app. Cada técnico solo puede entrar desde su móvil (el primero con el que entró) o desde un móvil u ordenador donde haya entrado un administrativo.${G?"":" Solo Xavi y Nicusor pueden añadir o quitar personas."}</p>
     ${[["Administrativos",list.filter(t=>t.restringido)],["Técnicos",list.filter(t=>!t.restringido)]].map(([h,l])=>`<div class="label">${h} · ${l.length}</div>
     <div class="list">${l.length?l.map(trow).join(""):'<div class="empty">Nadie todavía.</div>'}</div>`).join("")}
     <div id="t_confirm" class="stock" hidden></div>
     ${G?`<form class="search" id="t_add" novalidate><input id="t_name" placeholder="Nombre y apellido" autocomplete="off" aria-label="Nombre del técnico"><button class="btn primary" type="submit">Añadir</button></form>`:""}
-    <button class="btn block" id="t_pw">Cambiar contraseña</button>`;
+    `;
   const ta=$("#t_add"); if(ta) ta.onsubmit=async e=>{
     e.preventDefault(); const n=$("#t_name").value.trim().replace(/\s+/g," ");
     if(!n){ toast("Escribe el nombre."); return; }
     if(list.some(t=>t.nombre.toLowerCase()===n.toLowerCase())){ toast("Ese nombre ya está en la lista."); return; }
-    try{ await api("api_addTech", S.adminToken, n); toast(`${n} añadido. Ahora ponle su PIN.`); await poll(); const nt=S.techs.find(t=>t.activo!==false&&t.nombre.toLowerCase()===n.toLowerCase()); S.pinEdit=nt?nt.id:null; if(S.view==="admin"&&S.adminTab==="tec") viewTechs(); }
+    try{ await api("api_addTech", S.adminToken, n); toast(`${n} añadido.`); await poll(); const nt=S.techs.find(t=>t.activo!==false&&t.nombre.toLowerCase()===n.toLowerCase()); S.pinEdit=nt?nt.id:null; if(S.view==="admin"&&S.adminTab==="tec") viewTechs(); }
     catch(err){ if(err&&err.code==="exists") toast("Ese nombre ya está en la lista."); else adminError(err); }
   };
   const sh=$("#t_show"); if(sh) sh.onclick=async()=>{
@@ -4117,7 +4127,7 @@ function viewTechs(){
     $("#tc_no").onclick=()=>{c.hidden=true;};
     $("#tc_yes").onclick=async()=>{ try{ const r=await api("api_devReset", S.adminToken, t.id); if(r.techs) S.techs=r.techs; toast(`Listo: ${t.nombre} ya puede entrar con su móvil nuevo.`); }catch(err){ if(err&&err.code==="auth") toast("Solo Xavi y Nicusor pueden cambiar el móvil."); else if(oldServer(err)) toast(OLD_SERVER_MSG); else adminError(err); } if(S.view==="admin"&&S.adminTab==="tec") viewTechs(); };
   });
-  $("#t_pw").onclick=()=>{ S.changePw=true; viewAdminLock(); };
+  const tpw=$("#t_pw"); if(tpw) tpw.onclick=()=>{ S.changePw=true; viewAdminLock(); };
 }
 async function setPin(id, pin){
   if(S.busy) return; S.busy=true;
@@ -4803,7 +4813,7 @@ app.addEventListener("click",e=>{ const b=e.target.closest("[data-open]"); if(b&
 
 /* Shared phones: after 15 minutes without use, ask for the name again. */
 ["pointerdown","keydown"].forEach(ev=>document.addEventListener(ev,()=>{S.lastActive=Date.now();},{passive:true}));
-setInterval(()=>{ if(S.tecnico&&Date.now()-S.lastActive>IDLE_MS) logout("Sesión cerrada por inactividad. Elige tu nombre para entrar."); },30000);
+/* Sin cierre por inactividad: la sesión se queda abierta aunque la app pase a segundo plano (Xavi, 21-12-2026). */
 
 function fromHash(){ const c=normCode(location.hash.slice(1)); if(c) go("ficha",{code:c}); }
 window.addEventListener("hashchange",fromHash);
@@ -4829,7 +4839,7 @@ function applyData(r){
 function typing(){ const a=document.activeElement; return a&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA"||a.tagName==="SELECT"); }
 /* Each publish changes APP_VERSION. The phone checks for a newer copy of the page and reloads by itself,
    so nobody stays on an old version because of the browser cache. */
-const APP_VERSION="2026-12-17.3";
+const APP_VERSION="2026-12-21.1";
 async function checkUpdate(){
   try{
     const url=location.origin+location.pathname;
